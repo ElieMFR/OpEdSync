@@ -40,7 +40,7 @@
 - [Installation](#-installation)
 - [Configuration](#%EF%B8%8F-configuration)
 - [Troubleshooting](#-troubleshooting)
-- [Recommended Theme](#-recommended-theme)
+- [My Other Jellyfin Projects](#-my-other-jellyfin-projects)
 - [Authors and Credits](#-authors-and-credits)
 
 ## 🚀 Quick Start
@@ -116,9 +116,13 @@ The scheduled task **Search for anime themes** runs every 12 hours.
 | **The volume did not change** | It applies on the next run: click **Run now**. |
 | **Android app: videos stop starting** | Install **File Transformation**, then restart Jellyfin. |
 
-## 🎨 Recommended Theme
+## 🔔 My Other Jellyfin Projects
 
-OpEdSync pairs well with the [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) theme, a streaming-inspired CSS theme for Jellyfin.
+| Project | What it brings |
+|---|---|
+| [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | A streaming-inspired theme for PC, phone and TV (Jellyfin 12) |
+| [**NotifySync**](https://github.com/ElieMFR/NotifySync) | A notification bell with the latest movies, series and music added |
+| [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Ranked rows on the home page, such as a Top 10 of what your users watch |
 
 ## 👥 Authors and Credits
 
@@ -144,7 +148,7 @@ Released under the [GPL-3.0 License](./LICENSE).
 - [Installation](#-installation-1)
 - [Configuration](#%EF%B8%8F-configuration-1)
 - [Dépannage](#-dépannage)
-- [Thème recommandé](#-thème-recommandé)
+- [Mes autres projets Jellyfin](#-mes-autres-projets-jellyfin)
 - [Auteurs et crédits](#-auteurs-et-crédits)
 
 ## 🚀 Démarrage rapide
@@ -220,9 +224,13 @@ La tâche planifiée **Rechercher les thèmes d'anime** tourne toutes les 12 heu
 | **Le volume n'a pas changé** | Il s'applique au passage suivant : cliquez sur **Lancer maintenant**. |
 | **Appli Android : les vidéos ne se lancent plus** | Installez **File Transformation**, puis redémarrez Jellyfin. |
 
-## 🎨 Thème recommandé
+## 🔔 Mes autres projets Jellyfin
 
-OpEdSync s'accorde bien avec le thème [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin), un thème CSS pour Jellyfin inspiré des plateformes de streaming.
+| Projet | Ce qu'il apporte |
+|---|---|
+| [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | Un thème inspiré du streaming, sur PC, téléphone et TV (Jellyfin 12) |
+| [**NotifySync**](https://github.com/ElieMFR/NotifySync) | Une cloche de notifications avec les derniers films, séries et musiques ajoutés |
+| [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Des rangées classées sur l'accueil, comme un Top 10 de ce que regardent vos utilisateurs |
 
 ## 👥 Auteurs et crédits
 
