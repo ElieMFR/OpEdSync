@@ -199,6 +199,7 @@ public static partial class ThemeFileRules
             : baseName;
     }
 
-    [GeneratedRegex(@"^(?<base>.+)__(?<volume>\d{1,3})\.(?<ext>mp3|webm)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    // The base must look like an AnimeThemes name (Slug-OP1, Slug-ED2v2, Slug-OP1-NCBD1080): a user file such as Opening__2.mp3 is not ours.
+    [GeneratedRegex(@"^(?<base>.+-(?:OP|ED)(?:[\dv-].*)?)__(?<volume>\d{1,3})\.(?<ext>mp3|webm)$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PluginFilePattern();
 }

@@ -373,27 +373,42 @@ public class AnimeThemesDownloader
             : [];
     }
 
-    private bool RemoveFiles(BaseItem item, MediaType type, Func<string[], IEnumerable<string>> select, RunReport report)
+    internal bool RemoveFiles(BaseItem item, MediaType type, Func<string[], IEnumerable<string>> select, RunReport report)
     {
         int removed = 0;
         foreach (var filepath in select(ListThemeFiles(item, type)).ToList())
         {
             _logger.LogInformation("[{Id}] Removing obsolete theme: {Theme}", item.Id, filepath);
-            File.Delete(filepath);
-            removed++;
+            try
+            {
+                File.Delete(filepath);
+                removed++;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // A file in use (being played, scanned) must not turn a successful download into a failure: next run retries.
+                _logger.LogWarning(e, "[{Id}] Could not remove {Theme}, left for the next run", item.Id, filepath);
+            }
         }
 
         report.CountRemoved(removed);
         return removed > 0;
     }
 
-    private async ValueTask<DownloadResult> Download(MediaType type, string url, BaseItem item, string relativePath, double volume = 1.0, CancellationToken cancellationToken = default)
+    internal async ValueTask<DownloadResult> Download(MediaType type, string url, BaseItem item, string relativePath, double volume = 1.0, CancellationToken cancellationToken = default)
     {
         var path = Path.Combine(item.ContainingFolderPath, relativePath);
         if (File.Exists(path))
         {
             // Nothing to do
             return DownloadResult.AlreadyThere;
+        }
+
+        // Without ffmpeg the conversion cannot start: do not download the theme again and again for nothing.
+        if (string.IsNullOrWhiteSpace(_mediaEncoder.EncoderPath))
+        {
+            _logger.LogWarning("[{Id}] ffmpeg not found, theme not downloaded: {Url}", item.Id, url);
+            return DownloadResult.Failed;
         }
 
         var tempFile = Path.GetTempFileName();

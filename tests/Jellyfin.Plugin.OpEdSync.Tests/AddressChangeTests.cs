@@ -29,9 +29,9 @@ public class AddressChangeTests
 
         var api = new AnimeThemesApi(provider.GetRequiredService<IHttpClientFactory>(), NullLogger<AnimeThemesDownloader>.Instance);
 
-        await api.FindByExternalId(Sites.ANIDB, [1], CancellationToken.None);
+        await api.FindByExternalId(Sites.ANIDB, [1], null, CancellationToken.None);
         address = "http://second.test";
-        await api.FindByExternalId(Sites.ANIDB, [1], CancellationToken.None);
+        await api.FindByExternalId(Sites.ANIDB, [1], null, CancellationToken.None);
 
         Assert.Equal(["first.test", "second.test"], hosts);
     }

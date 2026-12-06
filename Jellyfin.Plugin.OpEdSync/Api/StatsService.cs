@@ -134,7 +134,7 @@ public sealed class StatsService
             if (songs.Count > 0 || item.GetThemeVideos().Count > 0)
             {
                 response.WithTheme++;
-                if (songs.Any(it => it.Path is not null && ThemeFileRules.IsPluginFile(it.Path)))
+                if (IsFromPlugin(songs, item.GetThemeVideos()))
                 {
                     response.FromPlugin++;
                 }
@@ -159,10 +159,7 @@ public sealed class StatsService
             EndedUtc = summary.EndedUtc,
             Cancelled = summary.Cancelled,
             Crashed = summary.Crashed,
-            Candidates = summary.Candidates,
-            Matched = summary.Matched,
             Added = summary.Added,
-            Removed = summary.Removed,
             Failed = summary.Failed,
         };
 
@@ -188,8 +185,16 @@ public sealed class StatsService
 
         return !hasAnyId()
             ? MissingReason.NoId
-            : lastRun?.Reasons.GetValueOrDefault(item.Id, MissingReason.NotAnalysed) ?? MissingReason.NotAnalysed;
+            : AfterNoId(lastRun?.Reasons.GetValueOrDefault(item.Id, MissingReason.NotAnalysed) ?? MissingReason.NotAnalysed);
     }
+
+    // Theme songs and theme videos alike: an item with only a plugin video still comes from the plugin.
+    internal static bool IsFromPlugin(IEnumerable<BaseItem> songs, IEnumerable<BaseItem> videos)
+        => songs.Concat(videos).Any(it => it.Path is not null && ThemeFileRules.IsPluginFile(it.Path));
+
+    // The last run may have said "no ID" before one was added: that reason no longer holds.
+    private static MissingReason AfterNoId(MissingReason reason)
+        => reason == MissingReason.NoId ? MissingReason.NotAnalysed : reason;
 
     // Only the number is asked for: loading every item of a large film library took seconds.
     private int CountItems(BaseItem library)

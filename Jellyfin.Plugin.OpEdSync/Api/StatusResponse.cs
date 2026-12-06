@@ -25,6 +25,11 @@ public sealed class StatusResponse
     public bool AndroidFixActive { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether registering the Android replay fix failed, which a restart does not cure.
+    /// </summary>
+    public bool AndroidFixFailed { get; set; }
+
+    /// <summary>
     /// Gets or sets the last check of AnimeThemes.
     /// </summary>
     public AnimeThemesCheck? AnimeThemes { get; set; }

@@ -51,7 +51,7 @@ public class GraphQlTests
         Assert.Equal("Cowboy Bebop", bebop.Name);
         Assert.Equal("cowboy_bebop", bebop.Slug);
         Assert.Equal(1998, bebop.Year);
-        Assert.Equal(23, bebop.AniDbId);
+        Assert.Equal(23, bebop.GetExternalId(Sites.ANIDB));
         Assert.Equal(1, bebop.GetExternalId(Sites.MYANIMELIST));
         Assert.Equal(1, bebop.GetExternalId(Sites.ANILIST));
         Assert.Equal(4, bebop.Themes.Count);
@@ -205,7 +205,7 @@ public class GraphQlTests
         var handler = new ScriptedHandler(_ => Json(Fixture()));
         var api = NewApi(handler);
 
-        var found = await api.FindByExternalId(Sites.ANIDB, [23, 10937, 11829, 999999999], CancellationToken.None);
+        var found = await api.FindByExternalId(Sites.ANIDB, [23, 10937, 11829, 999999999], null, CancellationToken.None);
 
         var request = Assert.Single(handler.Requests);
         Assert.Equal(HttpMethod.Post, request.Method);
@@ -233,7 +233,7 @@ public class GraphQlTests
         });
         var api = NewApi(handler);
 
-        var found = await api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], CancellationToken.None);
+        var found = await api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], null, CancellationToken.None);
 
         Assert.Equal([4, 2, 2], handler.Requests.Select(it => JsonDocument.Parse(it.Body).RootElement.GetProperty("variables").GetProperty("id").GetArrayLength()));
         Assert.Equal(4, found.Count);
@@ -253,7 +253,7 @@ public class GraphQlTests
         });
         var api = NewApi(handler);
 
-        var found = await api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], CancellationToken.None);
+        var found = await api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], null, CancellationToken.None);
 
         Assert.Equal(4, found.Count);
         Assert.Empty(found[3]);
@@ -266,7 +266,7 @@ public class GraphQlTests
         var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
         var api = NewApi(handler);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], CancellationToken.None).AsTask());
+        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1, 2, 3, 4], null, CancellationToken.None).AsTask());
 
         Assert.Single(handler.Requests);
     }
@@ -278,7 +278,7 @@ public class GraphQlTests
         var handler = new ScriptedHandler(_ => Json("{\"errors\":[{\"message\":\"Something broke.\"}]}"));
         var api = NewApi(handler);
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, Enumerable.Range(1, 64), CancellationToken.None).AsTask());
+        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, Enumerable.Range(1, 64), null, CancellationToken.None).AsTask());
 
         Assert.True(handler.Requests.Count < 15, handler.Requests.Count.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
@@ -288,7 +288,7 @@ public class GraphQlTests
     {
         var api = NewApi(new ScriptedHandler(_ => Json("{\"errors\":[{\"message\":\"Something broke.\"}]}")));
 
-        var failure = await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1, 2], CancellationToken.None).AsTask());
+        var failure = await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1, 2], null, CancellationToken.None).AsTask());
 
         Assert.Contains("Something broke.", failure.Message, StringComparison.Ordinal);
     }
@@ -298,7 +298,7 @@ public class GraphQlTests
     {
         var api = NewApi(new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)));
 
-        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1], CancellationToken.None).AsTask());
+        await Assert.ThrowsAsync<HttpRequestException>(() => api.FindByExternalId(Sites.ANIDB, [1], null, CancellationToken.None).AsTask());
     }
 
     [Fact]
@@ -306,7 +306,7 @@ public class GraphQlTests
     {
         var api = NewApi(new ScriptedHandler(_ => Json("{}")));
 
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => api.FindByExternalId(Sites.ANIDB, Enumerable.Range(1, 101), CancellationToken.None).AsTask());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => api.FindByExternalId(Sites.ANIDB, Enumerable.Range(1, 101), null, CancellationToken.None).AsTask());
     }
 
     // A large library searches for minutes: the lookups must slow down before the 90 requests a minute are used up.
@@ -324,7 +324,7 @@ public class GraphQlTests
         });
         var api = new AnimeThemesApi(new Factory(handler), NullLogger<AnimeThemesDownloader>.Instance, gate);
 
-        await api.FindByExternalId(Sites.ANIDB, [1], CancellationToken.None);
+        await api.FindByExternalId(Sites.ANIDB, [1], null, CancellationToken.None);
 
         var delay = gate.DelayAt(DateTimeOffset.UtcNow);
         Assert.InRange(delay, TimeSpan.FromSeconds(25), TimeSpan.FromSeconds(32));

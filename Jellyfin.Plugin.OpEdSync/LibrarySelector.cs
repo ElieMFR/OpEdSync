@@ -55,7 +55,15 @@ public sealed class LibrarySelector
         }
 
         // Older settings: regular expressions on library names.
-        var include = TryCreateRegex(configuration.IncludeLibraries) ?? new Regex("^.*$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
+        // An invalid inclusion pattern selects nothing: falling back to "everything" would work on libraries that were left out on purpose.
+        var include = string.IsNullOrWhiteSpace(configuration.IncludeLibraries)
+            ? new Regex("^.*$", RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1))
+            : TryCreateRegex(configuration.IncludeLibraries);
+        if (include is null)
+        {
+            return false;
+        }
+
         var exclude = TryCreateRegex(configuration.ExcludeLibraries);
         try
         {

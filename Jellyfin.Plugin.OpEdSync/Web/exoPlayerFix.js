@@ -34,7 +34,7 @@
             // propriétaire : rouvrir la fiche relance alors le thème. Rien n'est relancé au retour de la vidéo, la page
             // ne sachant pas distinguer la fermeture du lecteur du chargement de l'épisode suivant.
             try {
-                document.dispatchEvent(new CustomEvent('viewshow', { bubbles: true, detail: { params: {}, options: {} } }));
+                (document.body || document).dispatchEvent(new CustomEvent('viewshow', { bubbles: true, detail: { params: {}, options: {} } }));
             } catch (e) {
                 console.warn('OpEdSync: theme owner not reset before ExoPlayer', e);
             }

@@ -76,6 +76,7 @@ public sealed class StatusService : IDisposable
             Version = Plugin.Instance?.Version.ToString() ?? string.Empty,
             Dependencies = dependencies,
             AndroidFixActive = ExoPlayerFixRegistration.IsActive,
+            AndroidFixFailed = ExoPlayerFixRegistration.HasFailed,
             AnimeThemes = await CheckAnimeThemesAsync(recheck, cancellationToken).ConfigureAwait(false),
         };
     }

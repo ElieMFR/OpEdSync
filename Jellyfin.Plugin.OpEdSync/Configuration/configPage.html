@@ -433,6 +433,8 @@
                     "ftKoSub": "Installez File Transformation pour l’activer. Le reste du plugin fonctionne sans.",
                     "ftRestart": "Correctif de l’appli Android pas encore actif",
                     "ftRestartSub": "File Transformation est installé : redémarrez Jellyfin.",
+                    "ftFailed": "Correctif de l’appli Android : échec de l’enregistrement",
+                    "ftFailedSub": "File Transformation est installé mais l’enregistrement a échoué : un redémarrage n’y changera rien, voir le journal du serveur.",
                     "filter": "Filtrer les bibliothèques…",
                     "selected": "{0} sur {1} cochées",
                     "selectAll": "Tout cocher",
@@ -569,6 +571,8 @@
                     "ftKoSub": "Install File Transformation to turn it on. The rest of the plugin works without it.",
                     "ftRestart": "Android app fix not active yet",
                     "ftRestartSub": "File Transformation is installed: restart Jellyfin.",
+                    "ftFailed": "Android app fix: registration failed",
+                    "ftFailedSub": "File Transformation is installed but registering the fix failed: restarting will not help, see the server log.",
                     "filter": "Filter libraries…",
                     "selected": "{0} of {1} ticked",
                     "selectAll": "Tick all",
@@ -623,7 +627,8 @@
             function escapeHtml(value) {
                 var div = document.createElement('div');
                 div.textContent = value == null ? '' : String(value);
-                return div.innerHTML;
+                // innerHTML leaves quotes alone: they must not end an attribute (data-name="...").
+                return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             }
 
             function duration(ms) {
@@ -853,6 +858,8 @@
 
                 if (status.AndroidFixActive) {
                     rows += stateRow(true, null, t.ftOk, format(t.ftOkSub, fileTransformation && fileTransformation.Version ? fileTransformation.Version : ''));
+                } else if (status.AndroidFixFailed) {
+                    rows += stateRow(false, 'bad', t.ftFailed, t.ftFailedSub);
                 } else if (fileTransformation && fileTransformation.Installed) {
                     rows += stateRow(false, 'warn', t.ftRestart, t.ftRestartSub);
                 } else {

@@ -33,9 +33,15 @@ public sealed class ExoPlayerFixRegistration : IHostedService
     /// </summary>
     public static bool IsActive { get; private set; }
 
+    /// <summary>
+    /// Gets a value indicating whether File Transformation was found but the registration failed (an error, not a missing restart).
+    /// </summary>
+    public static bool HasFailed { get; private set; }
+
     /// <inheritdoc />
     public Task StartAsync(CancellationToken cancellationToken)
     {
+        HasFailed = false;
         IsActive = TryRegister();
         if (IsActive)
         {
@@ -88,6 +94,7 @@ public sealed class ExoPlayerFixRegistration : IHostedService
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "OpEdSync: registration with File Transformation failed");
+            HasFailed = true;
             return false;
         }
     }

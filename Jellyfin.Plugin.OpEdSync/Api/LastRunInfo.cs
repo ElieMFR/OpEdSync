@@ -28,24 +28,9 @@ public sealed class LastRunInfo
     public bool Crashed { get; set; }
 
     /// <summary>
-    /// Gets or sets how many items were candidates.
-    /// </summary>
-    public int Candidates { get; set; }
-
-    /// <summary>
-    /// Gets or sets how many items were matched.
-    /// </summary>
-    public int Matched { get; set; }
-
-    /// <summary>
     /// Gets or sets the number of theme files written.
     /// </summary>
     public int Added { get; set; }
-
-    /// <summary>
-    /// Gets or sets the number of theme files removed.
-    /// </summary>
-    public int Removed { get; set; }
 
     /// <summary>
     /// Gets or sets the number of failed downloads.

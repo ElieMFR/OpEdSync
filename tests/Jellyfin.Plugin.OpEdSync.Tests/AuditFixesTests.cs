@@ -30,7 +30,7 @@ public class AuditFixesTests
         }));
         var api = new AnimeThemesApi(factory, NullLogger<AnimeThemesDownloader>.Instance);
 
-        await Assert.ThrowsAnyAsync<JsonException>(() => api.FindByExternalId(Sites.ANIDB, [1], CancellationToken.None).AsTask());
+        await Assert.ThrowsAnyAsync<JsonException>(() => api.FindByExternalId(Sites.ANIDB, [1], null, CancellationToken.None).AsTask());
     }
 
     // Point 5: after a volume change, an old file whose theme is no longer the best one was never removed.
