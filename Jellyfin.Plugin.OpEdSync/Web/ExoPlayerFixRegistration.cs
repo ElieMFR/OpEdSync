@@ -47,8 +47,9 @@ public sealed class ExoPlayerFixRegistration : IHostedService
         {
             _logger.LogInformation("OpEdSync: ExoPlayer replay fix injected into the web client");
         }
-        else
+        else if (!HasFailed)
         {
+            // A failed registration has already been logged with its error: "not found" would contradict it.
             _logger.LogWarning("OpEdSync: File Transformation plugin not found, the ExoPlayer replay fix (Android app) is not active");
         }
 

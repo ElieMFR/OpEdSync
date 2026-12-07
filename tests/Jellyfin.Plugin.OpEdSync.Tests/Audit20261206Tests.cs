@@ -19,6 +19,7 @@ using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.MediaEncoding;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -174,12 +175,27 @@ public class Audit20261206Tests
         method.GetILGenerator().Emit(OpCodes.Ret);
         type.CreateType();
 
-        IHostedService registration = new ExoPlayerFixRegistration(NullLogger<ExoPlayerFixRegistration>.Instance);
+        var logger = new MessageLogger();
+        IHostedService registration = new ExoPlayerFixRegistration(logger);
         await registration.StartAsync(CancellationToken.None);
 
         // object has no string indexer: building the payload throws, which is a failure and not a missing plugin.
         Assert.False(ExoPlayerFixRegistration.IsActive);
         Assert.True(ExoPlayerFixRegistration.HasFailed);
+        Assert.DoesNotContain(logger.Messages, message => message.Contains("not found", StringComparison.Ordinal));
+    }
+
+    private sealed class MessageLogger : ILogger<ExoPlayerFixRegistration>
+    {
+        public List<string> Messages { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Messages.Add(formatter(state, exception));
     }
 
     // 13: a user file such as Opening__2.mp3 looked like a plugin file and could be deleted.
