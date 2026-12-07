@@ -1,5 +1,3 @@
-<h1 align="center">🎵 OpEdSync</h1>
-
 <p align="center">
   <img src="logo.png" alt="OpEdSync" width="480">
 </p>
