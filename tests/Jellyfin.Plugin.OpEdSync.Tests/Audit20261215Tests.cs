@@ -64,6 +64,19 @@ public class Audit20261215Tests
         Assert.Equal(2, html.Split("\"runMissing\":").Length - 1);
     }
 
+    // Two anime can answer one ID (AnimeThemes: AniDB 127 is Magic Knight Rayearth 1994 and II 1995): the first of the
+    // list was used whatever the year of the item.
+    [Fact]
+    public void AnimeSharingAnId_AreOrderedByTheYearOfTheItem()
+    {
+        var first = new Anime(1, "Rayearth", "magic_knight_rayearth", 1994, [], []);
+        var second = new Anime(2, "Rayearth II", "magic_knight_rayearth_ii", 1995, [], []);
+
+        Assert.Equal([2, 1], AnimeThemesDownloader.ByYearProximity([first, second], 1995).Select(it => it.Id));
+        Assert.Equal([1, 2], AnimeThemesDownloader.ByYearProximity([first, second], 1994).Select(it => it.Id));
+        Assert.Equal([1, 2], AnimeThemesDownloader.ByYearProximity([first, second], null).Select(it => it.Id));
+    }
+
     private sealed class Factory(string body) : IHttpClientFactory
     {
         public HttpClient CreateClient(string name)

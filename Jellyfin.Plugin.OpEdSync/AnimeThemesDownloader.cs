@@ -197,7 +197,7 @@ public class AnimeThemesDownloader
 
                         // A season whose themes are all filtered out (overlap, credits, OP/ED) would leave the
                         // item without a theme; try the previous season (or the series) instead.
-                        var usable = matches.Where(it => HasUsableThemes(it, configuration)).ToArray();
+                        var usable = ByYearProximity(matches.Where(it => HasUsableThemes(it, configuration)), year).ToArray();
                         if (usable.Length == 0)
                         {
                             _logger.LogInformation(
@@ -743,6 +743,16 @@ public class AnimeThemesDownloader
         return item.TryGetProviderId(providerKey, out var idAsString)
                && int.TryParse(idAsString, NumberStyles.Integer, CultureInfo.InvariantCulture, out id);
     }
+
+    /// <summary>
+    /// Orders the anime that share one ID by how close their year is to the item's: the first one is the one used.
+    /// Without a year on either side the order of AnimeThemes is kept.
+    /// </summary>
+    /// <param name="anime">The anime that answer one ID.</param>
+    /// <param name="itemYear">The year of the item.</param>
+    /// <returns>The same anime, the closest year first.</returns>
+    internal static IEnumerable<Anime> ByYearProximity(IEnumerable<Anime> anime, int? itemYear)
+        => anime.OrderBy(it => itemYear is null || it.Year is null ? 0 : Math.Abs(it.Year.Value - itemYear.Value));
 
     private static bool YearMatches(int? animeYear, int? itemYear)
     {
