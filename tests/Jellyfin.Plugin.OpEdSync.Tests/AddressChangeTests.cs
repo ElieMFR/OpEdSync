@@ -60,7 +60,8 @@ public class AddressChangeTests
         await client.GetAsync(new Uri("http://127.0.0.1:1/"));
 
         Assert.Equal([PluginServiceRegistrator.CreateUserAgent().ToString()], agents);
-        Assert.DoesNotContain("12.", agents[0], StringComparison.Ordinal);
+        // Only the name and the version of the plugin: no other product, so no version of Jellyfin (the plugin version itself may contain "12.").
+        Assert.Matches(@"^jf-plugin-opedsync/\d+\.\d+\.\d+\.\d+$", agents[0]);
     }
 
     private sealed class AgentHandler(List<string> agents) : HttpMessageHandler
