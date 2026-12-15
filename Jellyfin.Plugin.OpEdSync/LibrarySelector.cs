@@ -64,7 +64,13 @@ public sealed class LibrarySelector
             return false;
         }
 
+        // An invalid exclusion pattern selects nothing, like an invalid inclusion pattern: letting everything through would work on libraries meant to be left out.
         var exclude = TryCreateRegex(configuration.ExcludeLibraries);
+        if (exclude is null && !string.IsNullOrWhiteSpace(configuration.ExcludeLibraries))
+        {
+            return false;
+        }
+
         try
         {
             return include.IsMatch(library.Name) && (exclude is null || !exclude.IsMatch(library.Name));

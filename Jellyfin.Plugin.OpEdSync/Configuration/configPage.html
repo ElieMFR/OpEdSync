@@ -64,6 +64,7 @@
         #OpEdSyncConfigPage .ops-warn { color: #ffb74d; }
         #OpEdSyncConfigPage .ops-bad { color: #e57373; }
         #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 0.8em; }
+        #OpEdSyncConfigPage .ops-action:disabled { opacity: 0.55; cursor: default; }
         #OpEdSyncConfigPage .ops-action { display: flex; align-items: flex-start; text-align: left; padding: 0.9em 1em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
         #OpEdSyncConfigPage .ops-action:focus { outline: 2px solid #00a4dc; }
         #OpEdSyncConfigPage .ops-action .material-icons { color: #00a4dc; margin-right: 0.6em; }
@@ -137,7 +138,7 @@
             <p class="ops-hint" data-ops-t="profileHint"></p>
 
             <div class="ops-section" id="opsReasonsSection">
-                <div class="ops-section-title"><span class="material-icons help_outline" aria-hidden="true"></span><span id="opsReasonsTitle"></span></div>
+                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons help_outline" aria-hidden="true"></span><span id="opsReasonsTitle"></span></div>
                 <div id="opsReasons"><p class="ops-muted">…</p></div>
                 <details id="opsMissingDetails" style="display: none;">
                     <summary><span data-ops-t="showList"></span><span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span></summary>
@@ -146,12 +147,12 @@
             </div>
 
             <div class="ops-section">
-                <div class="ops-section-title"><span class="material-icons fact_check" aria-hidden="true"></span><span data-ops-t="state"></span></div>
+                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons fact_check" aria-hidden="true"></span><span data-ops-t="state"></span></div>
                 <div id="opsState"><p class="ops-muted" data-ops-t="checking"></p></div>
             </div>
 
             <div class="ops-section">
-                <div class="ops-section-title"><span class="material-icons bolt" aria-hidden="true"></span><span data-ops-t="actions"></span></div>
+                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons bolt" aria-hidden="true"></span><span data-ops-t="actions"></span></div>
                 <div class="ops-actions">
                     <button type="button" class="ops-action" id="opsActionRun"><span class="material-icons play_arrow" aria-hidden="true"></span><span><b data-ops-t="actRun"></b><small data-ops-t="actRunHelp"></small></span></button>
                     <button type="button" class="ops-action" id="opsActionRefresh"><span class="material-icons refresh" aria-hidden="true"></span><span><b data-ops-t="actRefresh"></b><small data-ops-t="actRefreshHelp"></small></span></button>
@@ -162,7 +163,7 @@
 
             <form id="OpEdSyncConfigForm">
                 <div class="ops-section">
-                    <div class="ops-section-title"><span class="material-icons video_library" aria-hidden="true"></span><span data-ops-t="libraries"></span></div>
+                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons video_library" aria-hidden="true"></span><span data-ops-t="libraries"></span></div>
                     <div class="fieldDescription" data-ops-t="librariesHelp" style="margin-bottom: 0.8em;"></div>
                     <div class="ops-lib-tools">
                         <input type="search" id="opsLibFilter" class="ops-lib-filter" autocomplete="off"/>
@@ -172,7 +173,7 @@
                 </div>
 
                 <div class="ops-section">
-                    <div class="ops-section-title"><span class="material-icons library_music" aria-hidden="true"></span><span data-ops-t="music"></span></div>
+                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons library_music" aria-hidden="true"></span><span data-ops-t="music"></span></div>
                     <div class="ops-grid">
                         <div class="selectContainer">
                             <label class="selectLabel" for="opsAudioFetch" data-ops-t="themesToKeep"></label>
@@ -220,7 +221,7 @@
                         <label class="inputLabel inputLabelUnfocused" for="opsAudioVolume" data-ops-t="volume"></label>
                         <div class="ops-volume">
                             <input id="opsAudioVolume" type="range" min="0" max="100" step="5"/>
-                            <output id="opsAudioVolumeOut"></output>
+                            <output id="opsAudioVolumeOut" for="opsAudioVolume"></output>
                         </div>
                         <div class="fieldDescription" data-ops-t="volumeHelp"></div>
                     </div>
@@ -261,7 +262,7 @@
                             <label class="inputLabel inputLabelUnfocused" for="opsVideoVolume" data-ops-t="volume"></label>
                             <div class="ops-volume">
                                 <input id="opsVideoVolume" type="range" min="0" max="100" step="5"/>
-                                <output id="opsVideoVolumeOut"></output>
+                                <output id="opsVideoVolumeOut" for="opsVideoVolume"></output>
                             </div>
                             <div class="fieldDescription" data-ops-t="videoVolumeHelp"></div>
                         </div>
@@ -269,7 +270,7 @@
                 </div>
 
                 <div class="ops-section">
-                    <div class="ops-section-title"><span class="material-icons tune" aria-hidden="true"></span><span data-ops-t="advanced"></span></div>
+                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons tune" aria-hidden="true"></span><span data-ops-t="advanced"></span></div>
                     <div class="checkboxContainer checkboxContainer-withDescription">
                         <label class="emby-checkbox-label">
                             <input id="opsCheckYear" type="checkbox" is="emby-checkbox"/>
@@ -439,9 +440,10 @@
                     "selected": "{0} sur {1} cochées",
                     "selectAll": "Tout cocher",
                     "selectNone": "Tout décocher",
-                    "saveFailed": "Les réglages n’ont pas été enregistrés : le serveur n’a pas répondu.",
+                    "saveFailed": "Les réglages n’ont pas pu être enregistrés.",
                     "statsFailed": "Les chiffres n'ont pas pu être chargés. Rechargez la page.",
-                    "runFailed": "Le passage n’a pas pu être lancé : le serveur n’a pas répondu.",
+                    "runFailed": "Le passage n’a pas pu être lancé.",
+                    "runMissing": "La tâche planifiée d’OpEdSync est introuvable.",
                     "reasons": {
                         "NoId": "Aucun identifiant AniDB, MyAnimeList ou AniList",
                         "NotOnAnimeThemes": "Introuvable sur AnimeThemes",
@@ -577,9 +579,10 @@
                     "selected": "{0} of {1} ticked",
                     "selectAll": "Tick all",
                     "selectNone": "Untick all",
-                    "saveFailed": "The settings were not saved: the server did not answer.",
+                    "saveFailed": "The settings could not be saved.",
                     "statsFailed": "The figures could not be loaded. Reload the page.",
-                    "runFailed": "The run could not be started: the server did not answer.",
+                    "runFailed": "The run could not be started.",
+                    "runMissing": "The OpEdSync scheduled task was not found.",
                     "reasons": {
                         "NoId": "No AniDB, MyAnimeList or AniList ID",
                         "NotOnAnimeThemes": "Not found on AnimeThemes",
@@ -763,12 +766,19 @@
             }
 
             function renderLibraries(libraries) {
+                // The ticks the user changed and did not save are kept when the list is rebuilt.
+                var ticked = {};
+                var current = page.querySelectorAll('#opsLibraries input[type=checkbox]');
+                for (var k = 0; k < current.length; k++) {
+                    ticked[current[k].getAttribute('data-id')] = current[k].checked;
+                }
+
                 var html = '';
                 for (var i = 0; i < libraries.length; i++) {
                     var library = libraries[i];
                     html += '<div class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
                         + '<div class="checkboxContainer"><label class="emby-checkbox-label">'
-                        + '<input type="checkbox" is="emby-checkbox" data-id="' + escapeHtml(library.Id) + '"' + (library.Included ? ' checked' : '') + '/>'
+                        + '<input type="checkbox" is="emby-checkbox" data-id="' + escapeHtml(library.Id) + '"' + ((ticked.hasOwnProperty(library.Id) ? ticked[library.Id] : library.Included) ? ' checked' : '') + '/>'
                         + '<span>' + escapeHtml(library.Name) + '<span class="ops-count">' + number(library.ItemCount) + '</span></span></label></div>'
                         + '<span class="ops-lib-type">' + escapeHtml(library.CollectionType || '') + '</span></div>';
                 }
@@ -1007,6 +1017,8 @@
                 state.textContent = running ? t.running + ' · ' + progress + ' %' : (failed ? t.lastFailed : t.ready);
                 state.className = 'ops-pill ' + (running ? 'ops-pill-run' : (failed ? 'ops-pill-fail' : 'ops-pill-ok'));
                 $('#opsRunLabel').textContent = running ? t.running + ' · ' + progress + ' %' : t.runNow;
+                $('#opsRun').disabled = running;
+                $('#opsActionRun').disabled = running;
 
                 var schedule = nextTrigger(task.Triggers || [], task.LastExecutionResult);
                 if (running) {
@@ -1082,6 +1094,7 @@
             page.addEventListener('pageshow', function () {
                 translatePage();
                 $('#opsLibFilter').placeholder = t.filter;
+                $('#opsLibFilter').setAttribute('aria-label', t.filter);
                 showHelp(readHelpPreference());
                 loadStatus(false).catch(function (e) {
                     console.error('OpEdSync: status failed to load', e);
@@ -1131,7 +1144,12 @@
             });
 
             function startTask() {
-                if (!task || task.State === 'Running') {
+                if (!task) {
+                    Dashboard.alert({ message: t.runMissing });
+                    return;
+                }
+
+                if (task.State === 'Running') {
                     return;
                 }
 
@@ -1142,7 +1160,7 @@
                     watchTask();
                 }).catch(function (e) {
                     console.error('OpEdSync: run failed to start', e);
-                    Dashboard.alert(t.runFailed);
+                    Dashboard.alert({ message: t.runFailed });
                 });
             }
 
@@ -1170,6 +1188,7 @@
             $('#OpEdSyncConfigForm').addEventListener('submit', function (e) {
                 e.preventDefault();
                 if (!config) {
+                    Dashboard.alert({ message: t.saveFailed });
                     return false;
                 }
 
@@ -1183,7 +1202,7 @@
                 }, function (e) {
                     console.error('OpEdSync: settings failed to save', e);
                     Dashboard.hideLoadingMsg();
-                    Dashboard.alert(t.saveFailed);
+                    Dashboard.alert({ message: t.saveFailed });
                 });
                 return false;
             });

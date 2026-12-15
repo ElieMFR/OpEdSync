@@ -85,10 +85,15 @@ public sealed class AnimeThemesApi
         }
 
         // One ID can match several anime: the links of each one tell which ID it answers.
+        // An anime can carry several IDs of the same site: it is filed under each of those that were asked for.
+        var asked = idList.ToHashSet();
         var animeByAniId = found
-            .Select(a => (Id: a.GetExternalId(site), Anime: a))
-            .Where(a => a.Id.HasValue)
-            .GroupBy(a => a.Id!.Value, a => a.Anime)
+            .SelectMany(a => a.Resources
+                .Where(r => r.Site == site && asked.Contains(r.ExternalId))
+                .Select(r => r.ExternalId)
+                .Distinct()
+                .Select(id => (Id: id, Anime: a)))
+            .GroupBy(a => a.Id, a => a.Anime)
             .ToDictionary(a => a.Key, a => a.ToArray());
 
         _logger.LogInformation("Of a total of {TotalCount} shows, we were able to find entries for {FinalCount} shows", idList.Length, animeByAniId.Count);
