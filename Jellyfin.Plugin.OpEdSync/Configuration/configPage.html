@@ -8,50 +8,72 @@
 <div id="OpEdSyncConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button,emby-select,emby-checkbox">
     <style>
+        #OpEdSyncConfigPage form { max-width: none; }
+        #OpEdSyncConfigPage .ops-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 0.6em 1.2em; border-radius: 0.6em; background: rgba(0, 164, 220, 0.08); border: 1px solid rgba(0, 164, 220, 0.25); margin-bottom: 0.8em; }
+        #OpEdSyncConfigPage .ops-brand { display: flex; flex-wrap: wrap; align-items: center; margin: 0.3em 0; }
+        #OpEdSyncConfigPage .ops-brand h2 { margin: 0 0.6em 0 0; }
+        #OpEdSyncConfigPage .ops-version { display: inline-block; font-size: 0.75em; padding: 0.15em 0.6em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.25); color: inherit; text-decoration: none; margin-right: 0.5em; }
+        #OpEdSyncConfigPage .ops-version:focus { outline: 2px solid #00a4dc; }
         #OpEdSyncConfigPage .ops-pill { display: inline-block; font-size: 0.8em; padding: 0.25em 0.8em; border-radius: 1em; background: rgba(128, 128, 128, 0.2); }
         #OpEdSyncConfigPage .ops-pill-ok { background: rgba(76, 175, 80, 0.25); }
         #OpEdSyncConfigPage .ops-pill-run { background: rgba(0, 164, 220, 0.3); }
         #OpEdSyncConfigPage .ops-pill-fail { background: rgba(229, 115, 115, 0.3); }
         #OpEdSyncConfigPage .ops-run { margin: 0.3em 0; padding: 0.5em 1.1em; font-size: 0.95em; }
         #OpEdSyncConfigPage .ops-run .material-icons { font-size: 1.3em; vertical-align: middle; margin-right: 0.3em; }
-        #OpEdSyncConfigPage .ops-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 0.8em; margin-bottom: 0.6em; }
-        #OpEdSyncConfigPage .ops-card { padding: 0.9em 1em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); }
-        #OpEdSyncConfigPage .ops-card-label { font-size: 0.85em; opacity: 0.75; margin: 0; display: flex; align-items: center; }
-        #OpEdSyncConfigPage .ops-card-label .material-icons { font-size: 1.15em; margin-right: 0.35em; }
-        #OpEdSyncConfigPage .ops-card-value { font-size: 1.8em; margin: 0.15em 0; }
-        #OpEdSyncConfigPage .ops-card-sub { font-size: 0.85em; opacity: 0.75; margin: 0; }
-        #OpEdSyncConfigPage .ops-bar { height: 0.35em; border-radius: 0.2em; background: rgba(128, 128, 128, 0.25); overflow: hidden; margin-top: 0.5em; }
+        #OpEdSyncConfigPage .ops-status { display: flex; flex-wrap: wrap; align-items: center; padding: 0 0.3em; margin-bottom: 0.8em; }
+        #OpEdSyncConfigPage .ops-status > * { margin: 0.2em 0.6em 0.2em 0; }
+        #OpEdSyncConfigPage .ops-percent { font-size: 1.7em; }
+        #OpEdSyncConfigPage .ops-bar { flex: 1 1 10em; height: 0.6em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.25); overflow: hidden; }
         #OpEdSyncConfigPage .ops-bar > div { height: 100%; background: #00a4dc; width: 0; }
-        #OpEdSyncConfigPage .ops-hint { font-size: 0.9em; opacity: 0.75; margin: 0 0 1.2em; }
-        #OpEdSyncConfigPage .ops-section { border-radius: 0.5em; background: rgba(128, 128, 128, 0.07); padding: 0.8em 1.2em 0.5em; margin-bottom: 1em; }
-        #OpEdSyncConfigPage .ops-section-title { display: flex; align-items: center; font-size: 1.15em; margin: 0.2em 0 0.7em; }
-        #OpEdSyncConfigPage .ops-section-title .material-icons { margin-right: 0.45em; opacity: 0.85; }
-        #OpEdSyncConfigPage .ops-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45em 0; border-top: 1px solid rgba(128, 128, 128, 0.2); }
-        #OpEdSyncConfigPage .ops-row:first-child { border-top: 0; }
-        #OpEdSyncConfigPage .ops-row > span:last-child { margin-left: 1em; white-space: nowrap; }
+        #OpEdSyncConfigPage .ops-tag { display: inline-block; font-size: 0.85em; padding: 0.2em 0.7em; margin: 0.15em 0.35em 0.15em 0; border-radius: 1em; background: rgba(128, 128, 128, 0.22); }
+        #OpEdSyncConfigPage .ops-tag-bad { background: rgba(229, 115, 115, 0.35); }
+        #OpEdSyncConfigPage .ops-tag-warn { background: rgba(255, 183, 77, 0.25); }
+        #OpEdSyncConfigPage .ops-acc { border-radius: 0.5em; background: rgba(128, 128, 128, 0.09); border: 1px solid transparent; margin-bottom: 0.7em; }
+        #OpEdSyncConfigPage .ops-acc.ops-todo { border-color: rgba(229, 115, 115, 0.6); }
+        #OpEdSyncConfigPage details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; }
+        #OpEdSyncConfigPage details > summary::-webkit-details-marker { display: none; }
+        #OpEdSyncConfigPage details > summary:focus { outline: 2px solid #00a4dc; outline-offset: 2px; }
+        #OpEdSyncConfigPage .ops-acc > summary { padding: 0.85em 1em; }
+        #OpEdSyncConfigPage .ops-chevron { flex: none; margin-right: 0.5em; opacity: 0.7; transition: transform 0.2s; }
+        #OpEdSyncConfigPage details[open] > summary .ops-chevron { transform: rotate(90deg); }
+        #OpEdSyncConfigPage .ops-section-title { display: flex; align-items: center; font-size: 1.1em; }
+        #OpEdSyncConfigPage .ops-section-title .material-icons { color: #00a4dc; margin-right: 0.5em; }
+        #OpEdSyncConfigPage .ops-acc > summary .ops-section-title { flex: none; width: 13em; }
+        #OpEdSyncConfigPage .ops-val { flex: 1; min-width: 0; margin-left: 0.6em; }
+        #OpEdSyncConfigPage .ops-acc-body { padding: 0.8em 1.2em 0.4em; border-top: 1px solid rgba(128, 128, 128, 0.2); }
+        #OpEdSyncConfigPage .ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 0 1.5em; align-items: start; }
+        #OpEdSyncConfigPage .ops-grid3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #OpEdSyncConfigPage .ops-wide { grid-column: 1 / -1; margin-bottom: 1em; }
+        #OpEdSyncConfigPage .ops-q { margin-bottom: 1em; }
+        #OpEdSyncConfigPage .ops-label { display: block; font-size: 0.9em; opacity: 0.85; margin-bottom: 0.3em; }
+        #OpEdSyncConfigPage .ops-q .fieldDescription { margin-top: 0.3em; }
+        #OpEdSyncConfigPage .ops-seg { display: flex; flex-wrap: wrap; margin: 0 -0.2em; }
+        #OpEdSyncConfigPage .ops-seg label { position: relative; display: block; margin: 0.2em; }
+        #OpEdSyncConfigPage .ops-seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+        #OpEdSyncConfigPage .ops-seg span { display: block; font-size: 0.9em; padding: 0.45em 0.8em; border: 1px solid rgba(128, 128, 128, 0.45); border-radius: 0.35em; cursor: pointer; }
+        #OpEdSyncConfigPage .ops-seg input:checked + span { border-color: #00a4dc; background: rgba(0, 164, 220, 0.22); }
+        #OpEdSyncConfigPage .ops-seg input:checked + span::before { content: "\2713\00a0"; }
+        #OpEdSyncConfigPage .ops-seg input:focus + span { outline: 2px solid #00a4dc; outline-offset: 2px; }
+        #OpEdSyncConfigPage .ops-switch { display: flex; align-items: center; margin: 0.4em 0; cursor: pointer; }
+        #OpEdSyncConfigPage input.ops-toggle { -webkit-appearance: none; appearance: none; position: relative; flex: none; width: 2.5em; height: 1.4em; margin: 0 0.7em 0 0; padding: 0; border: 0; border-radius: 1em; background: rgba(128, 128, 128, 0.55); cursor: pointer; font-size: 1em; }
+        #OpEdSyncConfigPage input.ops-toggle::after { content: ""; position: absolute; left: 0.2em; top: 0.2em; width: 1em; height: 1em; border-radius: 50%; background: #fff; }
+        #OpEdSyncConfigPage input.ops-toggle:checked { background: #00a4dc; }
+        #OpEdSyncConfigPage input.ops-toggle:checked::after { left: 1.3em; }
+        #OpEdSyncConfigPage input.ops-toggle:focus { outline: 2px solid #00a4dc; outline-offset: 2px; }
+        #OpEdSyncConfigPage .ops-volume { display: flex; align-items: center; }
+        #OpEdSyncConfigPage .ops-volume input { flex: 1; min-width: 0; accent-color: #00a4dc; }
+        #OpEdSyncConfigPage .ops-volume output { min-width: 3.5em; text-align: right; margin-left: 0.8em; }
+        #OpEdSyncConfigPage .ops-hint { font-size: 0.9em; opacity: 0.75; margin: 0.8em 0 0.4em; }
+        #OpEdSyncConfigPage .ops-sub { margin-top: 0.8em; }
+        #OpEdSyncConfigPage .ops-sub > .ops-section-title { margin-bottom: 0.4em; }
+        #OpEdSyncConfigPage .ops-figure { font-size: 0.9em; margin: 0.3em 0; }
+        #OpEdSyncConfigPage .ops-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 3em; grid-gap: 0 0.8em; align-items: center; padding: 0.3em 0; font-size: 0.9em; }
+        #OpEdSyncConfigPage .ops-row > span:last-child { text-align: right; }
+        #OpEdSyncConfigPage .ops-reason-bar > span { display: block; height: 0.55em; border-radius: 0.3em; background: #00a4dc; opacity: 0.75; }
         #OpEdSyncConfigPage .ops-missing { margin: 0.4em 0 0.6em; padding-left: 1.2em; max-height: 18em; overflow-y: auto; }
         #OpEdSyncConfigPage .ops-missing li { margin: 0.15em 0; }
-        #OpEdSyncConfigPage .ops-count { opacity: 0.6; margin-left: 0.4em; }
-        #OpEdSyncConfigPage .ops-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 0 1.5em; }
         #OpEdSyncConfigPage .ops-muted { opacity: 0.7; }
         #OpEdSyncConfigPage .ops-danger { color: #e57373; }
-        #OpEdSyncConfigPage details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
-        #OpEdSyncConfigPage details > summary::-webkit-details-marker { display: none; }
-        #OpEdSyncConfigPage details > summary .ops-section-title { margin-bottom: 0.4em; }
-        #OpEdSyncConfigPage details > summary:focus { outline: 2px solid #00a4dc; outline-offset: 2px; }
-        #OpEdSyncConfigPage .ops-chevron { transition: transform 0.2s; }
-        #OpEdSyncConfigPage details[open] .ops-chevron { transform: rotate(90deg); }
-        #OpEdSyncConfigPage .ops-volume { display: flex; align-items: center; }
-        #OpEdSyncConfigPage .ops-volume input { flex: 1; }
-        #OpEdSyncConfigPage .ops-volume output { min-width: 3.5em; text-align: right; margin-left: 0.8em; }
-        #OpEdSyncConfigPage .ops-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 1em 1.2em; border-radius: 0.6em; background: rgba(0, 164, 220, 0.08); border: 1px solid rgba(0, 164, 220, 0.25); margin-bottom: 1em; }
-        #OpEdSyncConfigPage .ops-brand { display: flex; align-items: center; margin: 0.3em 0; }
-        #OpEdSyncConfigPage .ops-logo { width: 2.6em; height: 2.6em; border-radius: 50%; background: rgba(0, 164, 220, 0.2); display: flex; align-items: center; justify-content: center; margin-right: 0.8em; }
-        #OpEdSyncConfigPage .ops-logo .material-icons { color: #00a4dc; font-size: 1.5em; }
-        #OpEdSyncConfigPage .ops-brand h2 { margin: 0; }
-        #OpEdSyncConfigPage .ops-version { display: inline-block; font-size: 0.75em; padding: 0.15em 0.6em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.25); color: inherit; text-decoration: none; margin-right: 0.5em; }
-        #OpEdSyncConfigPage .ops-version:focus { outline: 2px solid #00a4dc; }
-        #OpEdSyncConfigPage .ops-head-actions { display: flex; align-items: center; flex-wrap: wrap; margin: 0.3em 0; }
         #OpEdSyncConfigPage .ops-link-button { background: none; border: 1px solid rgba(128, 128, 128, 0.4); border-radius: 0.3em; color: inherit; padding: 0.45em 0.8em; margin-right: 0.6em; cursor: pointer; font: inherit; font-size: 0.85em; }
         #OpEdSyncConfigPage .ops-link-button:focus { outline: 2px solid #00a4dc; }
         #OpEdSyncConfigPage .ops-state-row { display: flex; align-items: center; padding: 0.55em 0; border-top: 1px solid rgba(128, 128, 128, 0.2); }
@@ -62,30 +84,36 @@
         #OpEdSyncConfigPage .ops-good { color: #66bb6a; }
         #OpEdSyncConfigPage .ops-warn { color: #ffb74d; }
         #OpEdSyncConfigPage .ops-bad { color: #e57373; }
-        #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 0.8em; }
+        #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 0.8em; margin-top: 0.8em; }
         #OpEdSyncConfigPage .ops-action:disabled { opacity: 0.55; cursor: default; }
-        #OpEdSyncConfigPage .ops-action { display: flex; align-items: flex-start; text-align: left; padding: 0.9em 1em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+        #OpEdSyncConfigPage .ops-action { display: flex; align-items: flex-start; text-align: left; padding: 0.7em 0.8em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; color: inherit; font: inherit; font-size: 0.9em; cursor: pointer; text-decoration: none; }
         #OpEdSyncConfigPage .ops-action:focus { outline: 2px solid #00a4dc; }
         #OpEdSyncConfigPage .ops-action .material-icons { color: #00a4dc; margin-right: 0.6em; }
         #OpEdSyncConfigPage .ops-action b { display: block; font-weight: 600; }
         #OpEdSyncConfigPage .ops-action small { display: block; opacity: 0.7; margin-top: 0.2em; }
-        #OpEdSyncConfigPage .ops-lib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 0.6em 0; }
-        #OpEdSyncConfigPage .ops-lib-filter { flex: 1 1 14em; margin: 0.3em 0.8em 0.3em 0; padding: 0.55em 0.8em; border-radius: 0.3em; border: 1px solid rgba(128, 128, 128, 0.35); background: rgba(0, 0, 0, 0.15); color: inherit; font: inherit; }
+        #OpEdSyncConfigPage .ops-lib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 0.4em 0; }
+        #OpEdSyncConfigPage .ops-lib-filter { flex: 1 1 14em; min-width: 0; margin: 0.3em 0.8em 0.3em 0; padding: 0.55em 0.8em; border-radius: 0.3em; border: 1px solid rgba(128, 128, 128, 0.35); background: rgba(0, 0, 0, 0.15); color: inherit; font: inherit; }
         #OpEdSyncConfigPage .ops-lib-count { opacity: 0.75; margin-right: 0.8em; }
-        #OpEdSyncConfigPage .ops-lib-list { border-radius: 0.4em; background: rgba(0, 0, 0, 0.12); padding: 0.3em 0.8em; max-height: 22em; overflow-y: auto; }
-        #OpEdSyncConfigPage .ops-lib-row { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(128, 128, 128, 0.15); }
-        #OpEdSyncConfigPage .ops-lib-row:first-child { border-top: 0; }
-        #OpEdSyncConfigPage .ops-lib-row .checkboxContainer { margin: 0.35em 0; }
-        #OpEdSyncConfigPage .ops-lib-type { font-size: 0.8em; opacity: 0.6; margin-left: 1em; white-space: nowrap; }
-        #OpEdSyncConfigPage .ops-savebar { position: -webkit-sticky; position: sticky; bottom: 0; padding: 0.8em 0; background: linear-gradient(rgba(16, 16, 16, 0), rgba(16, 16, 16, 0.92) 35%); }
-        #OpEdSyncConfigPage.ops-no-help .fieldDescription, #OpEdSyncConfigPage.ops-no-help .ops-hint, #OpEdSyncConfigPage.ops-no-help .ops-action small { display: none; }
+        #OpEdSyncConfigPage .ops-lib-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-gap: 0.6em; max-height: 22em; overflow-y: auto; padding: 0.3em; margin-bottom: 0.4em; }
+        #OpEdSyncConfigPage .ops-lib-row { position: relative; display: block; cursor: pointer; }
+        #OpEdSyncConfigPage .ops-lib-row input.ops-toggle { position: absolute; right: 0.9em; top: 50%; margin: -0.7em 0 0; z-index: 1; }
+        #OpEdSyncConfigPage .ops-lib-card { display: flex; align-items: center; height: 100%; box-sizing: border-box; padding: 0.7em 4.4em 0.7em 0.9em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; }
+        #OpEdSyncConfigPage .ops-lib-row input:checked + .ops-lib-card { border-color: #00a4dc; background: rgba(0, 164, 220, 0.14); }
+        #OpEdSyncConfigPage .ops-lib-card .material-icons { color: #00a4dc; margin-right: 0.6em; }
+        #OpEdSyncConfigPage .ops-lib-name { min-width: 0; word-wrap: break-word; overflow-wrap: anywhere; }
+        #OpEdSyncConfigPage .ops-lib-name small { display: block; font-size: 0.8em; opacity: 0.65; }
+        #OpEdSyncConfigPage .ops-savebar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 2; padding: 0.8em 0; background: linear-gradient(rgba(16, 16, 16, 0), rgba(16, 16, 16, 0.92) 35%); }
         @media (max-width: 1100px) {
             #OpEdSyncConfigPage .ops-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            #OpEdSyncConfigPage .ops-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             #OpEdSyncConfigPage .ops-grid { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 560px) {
-            #OpEdSyncConfigPage .ops-cards, #OpEdSyncConfigPage .ops-actions { grid-template-columns: minmax(0, 1fr); }
+            #OpEdSyncConfigPage .ops-actions { grid-template-columns: minmax(0, 1fr); }
+            #OpEdSyncConfigPage .ops-lib-list { grid-template-columns: minmax(0, 1fr); }
+            #OpEdSyncConfigPage .ops-acc > summary { flex-wrap: wrap; }
+            #OpEdSyncConfigPage .ops-acc > summary .ops-section-title { flex: 1; width: auto; min-width: 0; }
+            #OpEdSyncConfigPage .ops-val { flex: 1 0 100%; margin: 0.4em 0 0; }
+            #OpEdSyncConfigPage .ops-acc-body { padding-left: 0.8em; padding-right: 0.8em; }
         }
         @media (prefers-reduced-motion: reduce) {
             #OpEdSyncConfigPage .ops-chevron { transition: none; }
@@ -96,204 +124,209 @@
         <div class="content-primary">
             <div class="ops-header">
                 <div class="ops-brand">
-                    <div class="ops-logo"><span class="material-icons library_music" aria-hidden="true"></span></div>
-                    <div>
-                        <h2>OpEdSync</h2>
-                        <div><a id="opsVersion" class="ops-version" href="https://github.com/ElieMFR/OpEdSync/releases" target="_blank" rel="noopener">…</a><span id="opsTaskState" class="ops-pill">…</span></div>
-                    </div>
+                    <h2>OpEdSync</h2>
+                    <span><a id="opsVersion" class="ops-version" href="https://github.com/ElieMFR/OpEdSync/releases" target="_blank" rel="noopener">…</a><span id="opsTaskState" class="ops-pill">…</span></span>
                 </div>
-                <div class="ops-head-actions">
-                    <button type="button" id="opsHelpToggle" class="ops-link-button"></button>
-                    <button is="emby-button" type="button" id="opsRun" class="raised emby-button ops-run">
-                        <span class="material-icons play_arrow" aria-hidden="true"></span><span id="opsRunLabel" data-ops-t="runNow"></span>
-                    </button>
-                </div>
+                <button is="emby-button" type="button" id="opsRun" class="raised emby-button ops-run">
+                    <span class="material-icons play_arrow" aria-hidden="true"></span><span id="opsRunLabel" data-ops-t="runNow"></span>
+                </button>
             </div>
 
-            <div class="ops-cards">
-                <div class="ops-card">
-                    <p class="ops-card-label"><span class="material-icons library_music" aria-hidden="true"></span><span data-ops-t="coverage"></span></p>
-                    <p class="ops-card-value" id="opsCoverage">…</p>
-                    <p class="ops-card-sub" id="opsCoverageSub"></p>
-                    <div class="ops-bar"><div id="opsCoverageBar"></div></div>
-                </div>
-                <div class="ops-card">
-                    <p class="ops-card-label"><span class="material-icons music_off" aria-hidden="true"></span><span data-ops-t="withoutTheme"></span></p>
-                    <p class="ops-card-value" id="opsMissing">…</p>
-                    <p class="ops-card-sub" id="opsMissingSub"></p>
-                </div>
-                <div class="ops-card">
-                    <p class="ops-card-label"><span class="material-icons history" aria-hidden="true"></span><span data-ops-t="lastRun"></span></p>
-                    <p class="ops-card-value" id="opsLastAdded">…</p>
-                    <p class="ops-card-sub" id="opsLastRunSub"></p>
-                </div>
-                <div class="ops-card">
-                    <p class="ops-card-label"><span class="material-icons schedule" aria-hidden="true"></span><span data-ops-t="nextRun"></span></p>
-                    <p class="ops-card-value" id="opsNextRun">…</p>
-                    <p class="ops-card-sub" id="opsNextRunSub"></p>
-                </div>
+            <div class="ops-status">
+                <span class="ops-percent" id="opsCoverage">…</span>
+                <span class="ops-muted" data-ops-t="coverage"></span>
+                <div class="ops-bar"><div id="opsCoverageBar"></div></div>
+                <span class="ops-tag" id="opsMissing">…</span>
+                <span class="ops-tag" id="opsNextTag"><span data-ops-t="nextRun"></span> <span id="opsNextRun">…</span></span>
             </div>
             <p class="ops-danger" id="opsStatsError" role="alert" style="display: none;"></p>
-            <p class="ops-hint" data-ops-t="profileHint"></p>
-
-            <div class="ops-section" id="opsReasonsSection">
-                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons help_outline" aria-hidden="true"></span><span id="opsReasonsTitle"></span></div>
-                <div id="opsReasons"><p class="ops-muted">…</p></div>
-                <details id="opsMissingDetails" style="display: none;">
-                    <summary><span data-ops-t="showList"></span><span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span></summary>
-                    <ul class="ops-missing" id="opsMissingList"></ul>
-                </details>
-            </div>
-
-            <div class="ops-section">
-                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons fact_check" aria-hidden="true"></span><span data-ops-t="state"></span></div>
-                <div id="opsState"><p class="ops-muted" data-ops-t="checking"></p></div>
-            </div>
-
-            <div class="ops-section">
-                <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons bolt" aria-hidden="true"></span><span data-ops-t="actions"></span></div>
-                <div class="ops-actions">
-                    <button type="button" class="ops-action" id="opsActionRefresh"><span class="material-icons refresh" aria-hidden="true"></span><span><b data-ops-t="actRefresh"></b><small data-ops-t="actRefreshHelp"></small></span></button>
-                    <button type="button" class="ops-action" id="opsActionCheck"><span class="material-icons wifi_tethering" aria-hidden="true"></span><span><b data-ops-t="actCheck"></b><small data-ops-t="actCheckHelp"></small></span></button>
-                    <a class="ops-action" href="#/dashboard/logs"><span class="material-icons article" aria-hidden="true"></span><span><b data-ops-t="actLogs"></b><small data-ops-t="actLogsHelp"></small></span></a>
-                </div>
-            </div>
 
             <form id="OpEdSyncConfigForm">
-                <div class="ops-section">
-                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons video_library" aria-hidden="true"></span><span data-ops-t="libraries"></span></div>
-                    <div class="fieldDescription" data-ops-t="librariesHelp" style="margin-bottom: 0.8em;"></div>
-                    <div class="ops-lib-tools">
-                        <input type="search" id="opsLibFilter" class="ops-lib-filter" autocomplete="off"/>
-                        <span><span class="ops-lib-count" id="opsLibCount"></span><button type="button" class="ops-link-button" id="opsLibAll" data-ops-t="selectAll"></button><button type="button" class="ops-link-button" id="opsLibNone" data-ops-t="selectNone"></button></span>
+                <details class="ops-acc" id="opsLibDetails">
+                    <summary>
+                        <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
+                        <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons folder" aria-hidden="true"></span><span data-ops-t="libraries"></span></span>
+                        <span class="ops-val" id="opsLibSummary"></span>
+                    </summary>
+                    <div class="ops-acc-body">
+                        <p class="ops-danger" id="opsLibTodo" role="status" data-ops-t="noLibraryHelp" style="display: none;"></p>
+                        <div class="fieldDescription" data-ops-t="librariesHelp"></div>
+                        <div class="ops-lib-tools">
+                            <input type="search" id="opsLibFilter" class="ops-lib-filter" autocomplete="off"/>
+                            <span><span class="ops-lib-count" id="opsLibCount"></span><button type="button" class="ops-link-button" id="opsLibAll" data-ops-t="selectAll"></button><button type="button" class="ops-link-button" id="opsLibNone" data-ops-t="selectNone"></button></span>
+                        </div>
+                        <div class="ops-lib-list" id="opsLibraries"><p class="ops-muted">…</p></div>
                     </div>
-                    <div class="ops-lib-list" id="opsLibraries"><p class="ops-muted">…</p></div>
-                </div>
+                </details>
 
-                <div class="ops-section">
-                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons library_music" aria-hidden="true"></span><span data-ops-t="music"></span></div>
-                    <div class="ops-grid">
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="opsAudioFetch" data-ops-t="themesToKeep"></label>
-                            <select is="emby-select" id="opsAudioFetch">
-                                <option value="Single" data-ops-t="fetchSingle"></option>
-                                <option value="All" data-ops-t="fetchAll"></option>
-                                <option value="None" data-ops-t="fetchNone"></option>
-                            </select>
-                        </div>
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="opsThemeSource" data-ops-t="seriesUse"></label>
-                            <select is="emby-select" id="opsThemeSource">
-                                <option value="LatestSeason" data-ops-t="latestSeason"></option>
-                                <option value="Series" data-ops-t="firstSeason"></option>
-                            </select>
-                            <div class="fieldDescription" data-ops-t="seriesUseHelp"></div>
-                        </div>
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="opsThemeTypes" data-ops-t="themeTypes"></label>
-                            <select is="emby-select" id="opsThemeTypes">
-                                <option value="both" data-ops-t="typesBoth"></option>
-                                <option value="op" data-ops-t="typesOp"></option>
-                                <option value="ed" data-ops-t="typesEd"></option>
-                            </select>
-                        </div>
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="opsThemeChoice" data-ops-t="themeChoice"></label>
-                            <select is="emby-select" id="opsThemeChoice">
-                                <option value="Latest" data-ops-t="choiceLatest"></option>
-                                <option value="First" data-ops-t="choiceFirst"></option>
-                            </select>
-                            <div class="fieldDescription" data-ops-t="themeChoiceHelp"></div>
-                        </div>
-                        <div class="selectContainer">
-                            <label class="selectLabel" for="opsAudioOverlap" data-ops-t="overlap"></label>
-                            <select is="emby-select" id="opsAudioOverlap">
-                                <option value="transitions" data-ops-t="overlapTransitions"></option>
-                                <option value="strict" data-ops-t="overlapStrict"></option>
-                                <option value="all" data-ops-t="overlapAll"></option>
-                            </select>
-                            <div class="fieldDescription" data-ops-t="overlapHelp"></div>
+                <details class="ops-acc">
+                    <summary>
+                        <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
+                        <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons star" aria-hidden="true"></span><span data-ops-t="common"></span></span>
+                        <span class="ops-val" id="opsCommonSummary"></span>
+                    </summary>
+                    <div class="ops-acc-body">
+                        <div class="ops-grid ops-grid3">
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsThemeSourceLabel" data-ops-t="seriesUse"></div>
+                                <div class="ops-seg" id="opsThemeSource" role="radiogroup" aria-labelledby="opsThemeSourceLabel">
+                                    <label><input type="radio" name="opsThemeSource" value="LatestSeason"><span data-ops-t="latestSeason"></span></label>
+                                    <label><input type="radio" name="opsThemeSource" value="Series"><span data-ops-t="firstSeason"></span></label>
+                                </div>
+                                <div class="fieldDescription" data-ops-t="seriesUseHelp"></div>
+                            </div>
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsThemeTypesLabel" data-ops-t="themeTypes"></div>
+                                <div class="ops-seg" id="opsThemeTypes" role="radiogroup" aria-labelledby="opsThemeTypesLabel">
+                                    <label><input type="radio" name="opsThemeTypes" value="both"><span data-ops-t="typesBoth"></span></label>
+                                    <label><input type="radio" name="opsThemeTypes" value="op"><span data-ops-t="typesOp"></span></label>
+                                    <label><input type="radio" name="opsThemeTypes" value="ed"><span data-ops-t="typesEd"></span></label>
+                                </div>
+                            </div>
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsThemeChoiceLabel" data-ops-t="themeChoice"></div>
+                                <div class="ops-seg" id="opsThemeChoice" role="radiogroup" aria-labelledby="opsThemeChoiceLabel">
+                                    <label><input type="radio" name="opsThemeChoice" value="Latest"><span data-ops-t="choiceLatest"></span></label>
+                                    <label><input type="radio" name="opsThemeChoice" value="First"><span data-ops-t="choiceFirst"></span></label>
+                                </div>
+                            </div>
+                            <div class="fieldDescription ops-wide" data-ops-t="themeChoiceHelp"></div>
                         </div>
                     </div>
-                    <div class="inputContainer">
-                        <label class="inputLabel inputLabelUnfocused" for="opsAudioVolume" data-ops-t="volume"></label>
-                        <div class="ops-volume">
-                            <input id="opsAudioVolume" type="range" min="0" max="100" step="5"/>
-                            <output id="opsAudioVolumeOut" for="opsAudioVolume"></output>
-                        </div>
-                        <div class="fieldDescription" data-ops-t="volumeHelp"></div>
-                    </div>
-                </div>
+                </details>
 
-                <div class="ops-section">
-                    <details id="opsVideoDetails">
-                        <summary>
-                            <span class="ops-section-title"><span class="material-icons movie" aria-hidden="true"></span><span data-ops-t="video"></span></span>
-                            <span><span id="opsVideoState" class="ops-pill"></span><span class="material-icons chevron_right ops-chevron" aria-hidden="true" style="vertical-align: middle;"></span></span>
-                        </summary>
+                <details class="ops-acc">
+                    <summary>
+                        <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
+                        <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons music_note" aria-hidden="true"></span><span data-ops-t="music"></span></span>
+                        <span class="ops-val" id="opsMusicSummary"></span>
+                    </summary>
+                    <div class="ops-acc-body">
+                        <div class="ops-grid">
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsAudioFetchLabel" data-ops-t="themesToKeep"></div>
+                                <div class="ops-seg" id="opsAudioFetch" role="radiogroup" aria-labelledby="opsAudioFetchLabel">
+                                    <label><input type="radio" name="opsAudioFetch" value="Single"><span data-ops-t="fetchSingle"></span></label>
+                                    <label><input type="radio" name="opsAudioFetch" value="All"><span data-ops-t="fetchAll"></span></label>
+                                    <label><input type="radio" name="opsAudioFetch" value="None"><span data-ops-t="fetchNone"></span></label>
+                                </div>
+                            </div>
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsAudioOverlapLabel" data-ops-t="overlap"></div>
+                                <div class="ops-seg" id="opsAudioOverlap" role="radiogroup" aria-labelledby="opsAudioOverlapLabel">
+                                    <label><input type="radio" name="opsAudioOverlap" value="transitions"><span data-ops-t="overlapTransitions"></span></label>
+                                    <label><input type="radio" name="opsAudioOverlap" value="strict"><span data-ops-t="overlapStrict"></span></label>
+                                    <label><input type="radio" name="opsAudioOverlap" value="all"><span data-ops-t="overlapAll"></span></label>
+                                </div>
+                                <div class="fieldDescription" data-ops-t="overlapHelp"></div>
+                            </div>
+                        </div>
+                        <div class="ops-q">
+                            <label class="ops-label" for="opsAudioVolume" data-ops-t="volume"></label>
+                            <div class="ops-volume">
+                                <input id="opsAudioVolume" type="range" min="0" max="100" step="5"/>
+                                <output id="opsAudioVolumeOut" for="opsAudioVolume"></output>
+                            </div>
+                            <div class="fieldDescription" data-ops-t="volumeHelp"></div>
+                        </div>
+                    </div>
+                </details>
+
+                <details class="ops-acc" id="opsVideoDetails">
+                    <summary>
+                        <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
+                        <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons movie" aria-hidden="true"></span><span data-ops-t="video"></span></span>
+                        <span class="ops-val" id="opsVideoSummary"></span>
+                    </summary>
+                    <div class="ops-acc-body">
                         <div class="fieldDescription" data-ops-t="videoHelp" style="margin-bottom: 0.8em;"></div>
                         <div class="ops-grid">
-                            <div class="selectContainer">
-                                <label class="selectLabel" for="opsVideoFetch" data-ops-t="themesToKeep"></label>
-                                <select is="emby-select" id="opsVideoFetch">
-                                    <option value="None" data-ops-t="fetchNone"></option>
-                                    <option value="Single" data-ops-t="fetchSingle"></option>
-                                    <option value="All" data-ops-t="fetchAll"></option>
-                                </select>
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsVideoFetchLabel" data-ops-t="themesToKeep"></div>
+                                <div class="ops-seg" id="opsVideoFetch" role="radiogroup" aria-labelledby="opsVideoFetchLabel">
+                                    <label><input type="radio" name="opsVideoFetch" value="None"><span data-ops-t="fetchNone"></span></label>
+                                    <label><input type="radio" name="opsVideoFetch" value="Single"><span data-ops-t="fetchSingle"></span></label>
+                                    <label><input type="radio" name="opsVideoFetch" value="All"><span data-ops-t="fetchAll"></span></label>
+                                </div>
                             </div>
-                            <div class="selectContainer">
-                                <label class="selectLabel" for="opsVideoOverlap" data-ops-t="overlap"></label>
-                                <select is="emby-select" id="opsVideoOverlap">
-                                    <option value="transitions" data-ops-t="overlapTransitions"></option>
-                                    <option value="strict" data-ops-t="overlapStrict"></option>
-                                    <option value="all" data-ops-t="overlapAll"></option>
-                                </select>
+                            <div class="ops-q">
+                                <div class="ops-label" id="opsVideoOverlapLabel" data-ops-t="overlap"></div>
+                                <div class="ops-seg" id="opsVideoOverlap" role="radiogroup" aria-labelledby="opsVideoOverlapLabel">
+                                    <label><input type="radio" name="opsVideoOverlap" value="transitions"><span data-ops-t="overlapTransitions"></span></label>
+                                    <label><input type="radio" name="opsVideoOverlap" value="strict"><span data-ops-t="overlapStrict"></span></label>
+                                    <label><input type="radio" name="opsVideoOverlap" value="all"><span data-ops-t="overlapAll"></span></label>
+                                </div>
                             </div>
                         </div>
-                        <div class="checkboxContainer">
-                            <label class="emby-checkbox-label">
-                                <input id="opsVideoCredits" type="checkbox" is="emby-checkbox"/>
-                                <span data-ops-t="noCredits"></span>
-                            </label>
+                        <div class="ops-q">
+                            <label class="ops-switch"><input type="checkbox" class="ops-toggle" id="opsVideoCredits"><span data-ops-t="noCredits"></span></label>
                         </div>
-                        <div class="inputContainer">
-                            <label class="inputLabel inputLabelUnfocused" for="opsVideoVolume" data-ops-t="volume"></label>
+                        <div class="ops-q">
+                            <label class="ops-label" for="opsVideoVolume" data-ops-t="volume"></label>
                             <div class="ops-volume">
                                 <input id="opsVideoVolume" type="range" min="0" max="100" step="5"/>
                                 <output id="opsVideoVolumeOut" for="opsVideoVolume"></output>
                             </div>
                             <div class="fieldDescription" data-ops-t="videoVolumeHelp"></div>
                         </div>
-                    </details>
-                </div>
+                    </div>
+                </details>
 
-                <div class="ops-section">
-                    <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons tune" aria-hidden="true"></span><span data-ops-t="advanced"></span></div>
-                    <div class="checkboxContainer checkboxContainer-withDescription">
-                        <label class="emby-checkbox-label">
-                            <input id="opsCheckYear" type="checkbox" is="emby-checkbox"/>
-                            <span data-ops-t="checkYear"></span>
-                        </label>
-                        <div class="fieldDescription checkboxFieldDescription" data-ops-t="checkYearHelp"></div>
+                <details class="ops-acc">
+                    <summary>
+                        <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
+                        <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons tune" aria-hidden="true"></span><span data-ops-t="advanced"></span></span>
+                        <span class="ops-val" id="opsAdvancedSummary"></span>
+                    </summary>
+                    <div class="ops-acc-body">
+                        <div class="ops-grid">
+                            <div>
+                                <div class="ops-q">
+                                    <label class="ops-switch"><input type="checkbox" class="ops-toggle" id="opsCheckYear"><span data-ops-t="checkYear"></span></label>
+                                    <div class="fieldDescription" data-ops-t="checkYearHelp"></div>
+                                </div>
+                                <div class="ops-q">
+                                    <div class="ops-label" id="opsParallelismLabel" data-ops-t="parallelism"></div>
+                                    <div class="ops-seg" id="opsParallelism" role="radiogroup" aria-labelledby="opsParallelismLabel">
+                                        <label><input type="radio" name="opsParallelism" value="1"><span>1</span></label>
+                                        <label><input type="radio" name="opsParallelism" value="2"><span>2</span></label>
+                                        <label><input type="radio" name="opsParallelism" value="3"><span>3</span></label>
+                                        <label><input type="radio" name="opsParallelism" value="4"><span>4</span></label>
+                                    </div>
+                                    <div class="fieldDescription" data-ops-t="parallelismHelp"></div>
+                                </div>
+                                <div class="ops-q">
+                                    <label class="ops-switch"><input type="checkbox" class="ops-toggle" id="opsForceSync"><span class="ops-danger" data-ops-t="forceSync"></span></label>
+                                    <div class="fieldDescription" data-ops-t="forceSyncHelp"></div>
+                                </div>
+                            </div>
+                            <div id="opsReasonsSection">
+                                <div class="ops-section-title" role="heading" aria-level="4"><span id="opsReasonsTitle"></span></div>
+                                <div id="opsReasons"><p class="ops-muted">…</p></div>
+                                <details id="opsMissingDetails" style="display: none;">
+                                    <summary><span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span><span data-ops-t="showList"></span></summary>
+                                    <ul class="ops-missing" id="opsMissingList"></ul>
+                                </details>
+                                <p class="ops-figure" id="opsCoverageSub"></p>
+                                <p class="ops-figure"><b data-ops-t="lastRun"></b> · <span id="opsLastAdded">…</span> <span id="opsLastRunSub"></span></p>
+                                <p class="ops-figure"><b data-ops-t="nextRun"></b> · <span id="opsNextRunSub"></span></p>
+                            </div>
+                        </div>
+                        <div class="ops-sub">
+                            <div class="ops-section-title" role="heading" aria-level="4"><span data-ops-t="state"></span></div>
+                            <div id="opsState"><p class="ops-muted" data-ops-t="checking"></p></div>
+                        </div>
+                        <div class="ops-sub">
+                            <div class="ops-section-title" role="heading" aria-level="4"><span data-ops-t="actions"></span></div>
+                            <div class="ops-actions">
+                                <button type="button" class="ops-action" id="opsActionRefresh"><span class="material-icons refresh" aria-hidden="true"></span><span><b data-ops-t="actRefresh"></b><small data-ops-t="actRefreshHelp"></small></span></button>
+                                <button type="button" class="ops-action" id="opsActionCheck"><span class="material-icons wifi_tethering" aria-hidden="true"></span><span><b data-ops-t="actCheck"></b><small data-ops-t="actCheckHelp"></small></span></button>
+                                <a class="ops-action" href="#/dashboard/logs"><span class="material-icons article" aria-hidden="true"></span><span><b data-ops-t="actLogs"></b><small data-ops-t="actLogsHelp"></small></span></a>
+                            </div>
+                        </div>
+                        <p class="ops-hint" data-ops-t="profileHint"></p>
                     </div>
-                    <div class="selectContainer">
-                        <label class="selectLabel" for="opsParallelism" data-ops-t="parallelism"></label>
-                        <select is="emby-select" id="opsParallelism">
-                            <option value="1">1</option>
-                            <option value="2">2</option>
-                            <option value="3">3</option>
-                            <option value="4">4</option>
-                        </select>
-                        <div class="fieldDescription" data-ops-t="parallelismHelp"></div>
-                    </div>
-                    <div class="checkboxContainer checkboxContainer-withDescription">
-                        <label class="emby-checkbox-label">
-                            <input id="opsForceSync" type="checkbox" is="emby-checkbox"/>
-                            <span class="ops-danger" data-ops-t="forceSync"></span>
-                        </label>
-                        <div class="fieldDescription checkboxFieldDescription" data-ops-t="forceSyncHelp"></div>
-                    </div>
-                </div>
+                </details>
 
                 <div class="ops-savebar">
                     <button is="emby-button" type="submit" class="raised button-submit block emby-button">
@@ -303,6 +336,7 @@
             </form>
         </div>
     </div>
+
 
     <script type="text/javascript">
         (function () {
@@ -319,6 +353,29 @@
                 "fr": {
                     "runNow": "Lancer maintenant",
                     "running": "En cours",
+                    "common": "Musique et vidéo",
+                    "missingTag": "{0} sans thème",
+                    "nothingToCount": "rien à compter",
+                    "itemsCount": "{0} titres",
+                    "libTodo": "À faire\u00a0: aucune cochée",
+                    "libMore": "+{0}",
+                    "sumLatestSeason": "Dernière saison",
+                    "sumSeries": "La série",
+                    "sumBoth": "OP + ED",
+                    "sumOp": "Openings",
+                    "sumEd": "Endings",
+                    "sumSingle": "Un par titre",
+                    "sumAll": "Tous les génériques",
+                    "sumNone": "Désactivée",
+                    "sumFreeMixing": "Mélange libre",
+                    "sumMuted": "Muette",
+                    "sumYear": "Année vérifiée",
+                    "sumNoYear": "Année non vérifiée",
+                    "sumForce": "Thèmes remplacés",
+                    "sumParallel": "{0} à la fois",
+                    "sumFail1": "1 échec",
+                    "sumFailN": "{0} échecs",
+                    "sumCheckFailed": "Vérification échouée",
                     "ready": "Prêt",
                     "lastFailed": "Dernier passage en échec",
                     "coverage": "Couverture",
@@ -327,8 +384,6 @@
                     "nextRun": "Prochain passage",
                     "coverageSub": "{0} médias sur {1} ont un thème.",
                     "fromPlugin": "OpEdSync en a téléchargé {0}.",
-                    "missingSub": "Les raisons sont détaillées plus bas.",
-                    "missingNone": "Tous les médias ont un thème.",
                     "profileHint": "Pour entendre les thèmes, activez-les sur chaque appareil, TV comprise : Affichage → Thèmes musicaux.",
                     "reasonsTitle": "Pourquoi {0} séries et films n'ont pas de thème",
                     "reasonsTitleOne": "Pourquoi 1 série ou film n'a pas de thème",
@@ -336,7 +391,7 @@
                     "showList": "Voir la liste",
                     "libraries": "Bibliothèques",
                     "librariesHelp": "Cochez uniquement vos bibliothèques d'animés. Sinon, des films ou des séries pourraient recevoir un générique qui n'est pas le leur.",
-                    "music": "Thèmes musicaux",
+                    "music": "Musique",
                     "themesToKeep": "Génériques à télécharger",
                     "fetchSingle": "Un seul, le meilleur",
                     "fetchAll": "Tous",
@@ -360,11 +415,11 @@
                     "overlapHelp": "Une transition garde quelques secondes de l'épisode au début ou à la fin. Une version propre est toujours préférée.",
                     "volume": "Volume",
                     "volumeHelp": "Le volume est appliqué dans le fichier. Un changement s’applique au passage suivant.",
-                    "video": "Thèmes vidéo",
+                    "video": "Vidéo",
                     "videoHelp": "Le générique s’affiche en vidéo, en fond de la page de la série. Ça prend beaucoup de place sur le disque.",
                     "noCredits": "Sans crédits à l'écran",
                     "videoVolumeHelp": "À 0 %, la vidéo est muette. Si « Génériques » est cochée, Jellyfin la joue à la place de la musique : ces séries n'ont alors plus de son.",
-                    "advanced": "Avancé",
+                    "advanced": "Avancé et suivi",
                     "checkYear": "Vérifier l'année de sortie",
                     "checkYearHelp": "Écarte les résultats dont l’année de sortie est éloignée de celle du média de plus d’un an. Avec « Sa dernière saison », une saison qui a son propre numéro d’animé n’est pas vérifiée.",
                     "parallelism": "Téléchargements simultanés",
@@ -372,8 +427,6 @@
                     "forceSync": "Mettre à jour les thèmes déjà téléchargés",
                     "forceSyncHelp": "À chaque passage, le plugin remplace les thèmes qui ne correspondent plus aux réglages. Chaque passage revoit alors toute la bibliothèque. Vos propres fichiers (theme.mp3) ne sont jamais touchés.",
                     "save": "Sauvegarder",
-                    "on": "activés",
-                    "off": "désactivés",
                     "added0": "aucun ajout",
                     "added1": "+1 thème",
                     "addedN": "+{0} thèmes",
@@ -401,13 +454,10 @@
                     "unit_h": "{0} h",
                     "unit_d": "{0} j",
                     "noLibrary": "Aucune bibliothèque cochée",
-                    "noLibraryHelp": "Le plugin ne fait rien tant qu’aucune bibliothèque n’est cochée. Cochez vos bibliothèques d’animés plus bas.",
-                    "noLibrarySub": "Aucune bibliothèque n'est cochée.",
+                    "noLibraryHelp": "Le plugin ne fait rien tant qu’aucune bibliothèque n’est cochée. Cochez vos bibliothèques d’animés, puis sauvegardez.",
                     "justNow": "à l'instant",
                     "checking": "Vérification en cours…",
                     "checkFailed": "La vérification a échoué. Réessayez avec « Vérifier AnimeThemes ».",
-                    "helpOn": "Masquer les aides",
-                    "helpOff": "Afficher les aides",
                     "releaseNotes": "Notes de version",
                     "state": "État",
                     "actions": "Actions",
@@ -457,6 +507,29 @@
                 "en": {
                     "runNow": "Run now",
                     "running": "Running",
+                    "common": "Music and video",
+                    "missingTag": "{0} without theme",
+                    "nothingToCount": "nothing to count",
+                    "itemsCount": "{0} items",
+                    "libTodo": "To do: none ticked",
+                    "libMore": "+{0}",
+                    "sumLatestSeason": "Latest season",
+                    "sumSeries": "The series",
+                    "sumBoth": "OP + ED",
+                    "sumOp": "Openings",
+                    "sumEd": "Endings",
+                    "sumSingle": "One per title",
+                    "sumAll": "All themes",
+                    "sumNone": "Off",
+                    "sumFreeMixing": "Free mixing",
+                    "sumMuted": "Muted",
+                    "sumYear": "Year checked",
+                    "sumNoYear": "Year not checked",
+                    "sumForce": "Themes replaced",
+                    "sumParallel": "{0} at a time",
+                    "sumFail1": "1 failure",
+                    "sumFailN": "{0} failures",
+                    "sumCheckFailed": "Check failed",
                     "ready": "Ready",
                     "lastFailed": "Last run failed",
                     "coverage": "Coverage",
@@ -465,8 +538,6 @@
                     "nextRun": "Next run",
                     "coverageSub": "{0} of {1} items have a theme.",
                     "fromPlugin": "OpEdSync downloaded {0} of them.",
-                    "missingSub": "The reasons are listed below.",
-                    "missingNone": "Every item has a theme.",
                     "profileHint": "To hear the themes, turn them on on each device, TV included: Display → Theme songs.",
                     "reasonsTitle": "Why {0} series and movies have no theme",
                     "reasonsTitleOne": "Why 1 series or movie has no theme",
@@ -474,7 +545,7 @@
                     "showList": "Show the list",
                     "libraries": "Libraries",
                     "librariesHelp": "Only tick your anime libraries. Otherwise, films or series could get a theme that isn't theirs.",
-                    "music": "Theme songs",
+                    "music": "Music",
                     "themesToKeep": "Themes to download",
                     "fetchSingle": "One, the best",
                     "fetchAll": "All",
@@ -498,11 +569,11 @@
                     "overlapHelp": "A transition keeps a few seconds of the episode at the start or the end. A clean version is always preferred.",
                     "volume": "Volume",
                     "volumeHelp": "The volume is baked into the file. A change applies on the next run.",
-                    "video": "Theme videos",
+                    "video": "Video",
                     "videoHelp": "The theme shows as a video behind the series page. It takes a lot of disk space.",
                     "noCredits": "Without on-screen credits",
                     "videoVolumeHelp": "At 0 %, the video is silent. If “Theme videos” is ticked, Jellyfin plays it instead of the music, so those series have no sound.",
-                    "advanced": "Advanced",
+                    "advanced": "Advanced and status",
                     "checkYear": "Check the release year",
                     "checkYearHelp": "Skips results whose release year differs from the media’s by more than a year. With “Its latest season”, a season that has an anime number of its own is not checked.",
                     "parallelism": "Simultaneous downloads",
@@ -510,8 +581,6 @@
                     "forceSync": "Update themes already downloaded",
                     "forceSyncHelp": "On every run, the plugin replaces the themes that no longer match the settings. Every run then goes through the whole library. Your own files (theme.mp3) are never touched.",
                     "save": "Save",
-                    "on": "on",
-                    "off": "off",
                     "added0": "nothing added",
                     "added1": "+1 theme",
                     "addedN": "+{0} themes",
@@ -539,13 +608,10 @@
                     "unit_h": "{0} h",
                     "unit_d": "{0} d",
                     "noLibrary": "No library ticked",
-                    "noLibraryHelp": "The plugin does nothing while no library is ticked. Tick your anime libraries below.",
-                    "noLibrarySub": "No library is ticked.",
+                    "noLibraryHelp": "The plugin does nothing while no library is ticked. Tick your anime libraries, then save.",
                     "justNow": "just now",
                     "checking": "Checking…",
                     "checkFailed": "The check failed. Try again with “Check AnimeThemes”.",
-                    "helpOn": "Hide help",
-                    "helpOff": "Show help",
                     "releaseNotes": "Release notes",
                     "state": "Status",
                     "actions": "Actions",
@@ -603,6 +669,8 @@
             var config = null;
             var task = null;
             var pollTimer = null;
+            var statusTags = [];
+            var runTags = [];
 
             function $(selector) {
                 return page.querySelector(selector);
@@ -694,56 +762,127 @@
                 output.textContent = input.value + ' %';
             }
 
+            // The choices are groups of native radio buttons sharing a name.
+            function radios(name) {
+                return page.querySelectorAll('input[name="' + name + '"]');
+            }
+
+            function choose(name, value) {
+                var inputs = radios(name);
+                for (var i = 0; i < inputs.length; i++) {
+                    inputs[i].checked = inputs[i].value === String(value);
+                }
+            }
+
+            function chosen(name) {
+                var inputs = radios(name);
+                for (var i = 0; i < inputs.length; i++) {
+                    if (inputs[i].checked) {
+                        return inputs[i].value;
+                    }
+                }
+
+                return '';
+            }
+
+            function tag(text, level) {
+                return '<span class="ops-tag' + (level ? ' ops-tag-' + level : '') + '">' + escapeHtml(text) + '</span>';
+            }
+
+            // A list of [text, level]; empty texts are left out.
+            function tags(list) {
+                var html = '';
+                for (var i = 0; i < list.length; i++) {
+                    html += list[i][0] ? tag(list[i][0], list[i][1]) : '';
+                }
+
+                return html;
+            }
+
+            // What a folded section says: the values of the form, then what needs attention.
+            function showSummaries() {
+                if (!config) {
+                    $('#opsAdvancedSummary').innerHTML = tags(statusTags.concat(runTags));
+                    return;
+                }
+
+                var fetchNames = { Single: t.sumSingle, All: t.sumAll, None: t.sumNone };
+                var overlapNames = { strict: t.overlapStrict, all: t.sumFreeMixing };
+                $('#opsCommonSummary').innerHTML = tags([
+                    [{ LatestSeason: t.sumLatestSeason, Series: t.sumSeries }[chosen('opsThemeSource')]],
+                    [{ both: t.sumBoth, op: t.sumOp, ed: t.sumEd }[chosen('opsThemeTypes')]],
+                    [{ Latest: t.choiceLatest, First: t.choiceFirst }[chosen('opsThemeChoice')]]
+                ]);
+
+                var fetch = chosen('opsAudioFetch');
+                var music = [[fetchNames[fetch]]];
+                if (fetch !== 'None') {
+                    music.push([overlapNames[chosen('opsAudioOverlap')]], [$('#opsAudioVolume').value + ' %']);
+                }
+
+                $('#opsMusicSummary').innerHTML = tags(music);
+
+                fetch = chosen('opsVideoFetch');
+                var video = [[fetchNames[fetch]]];
+                if (fetch !== 'None') {
+                    var volume = String($('#opsVideoVolume').value);
+                    video.push([overlapNames[chosen('opsVideoOverlap')]], [$('#opsVideoCredits').checked ? t.noCredits : ''], [volume === '0' ? t.sumMuted : volume + ' %']);
+                }
+
+                $('#opsVideoSummary').innerHTML = tags(video);
+
+                var parallel = Number(chosen('opsParallelism'));
+                $('#opsAdvancedSummary').innerHTML = tags([
+                    [$('#opsCheckYear').checked ? t.sumYear : t.sumNoYear],
+                    [parallel > 1 ? format(t.sumParallel, parallel) : ''],
+                    [$('#opsForceSync').checked ? t.sumForce : '', 'warn']
+                ].concat(statusTags, runTags));
+            }
+
             function writeForm() {
                 var audio = config.AudioSettings;
                 var video = config.VideoSettings;
 
-                $('#opsAudioFetch').value = audio.FetchType;
-                $('#opsThemeSource').value = config.ThemeSource || 'LatestSeason';
-                $('#opsThemeTypes').value = audio.IgnoreEDs ? 'op' : (audio.IgnoreOPs ? 'ed' : 'both');
-                $('#opsThemeChoice').value = audio.Choice || 'Latest';
-                $('#opsAudioOverlap').value = overlapValue(audio);
+                choose('opsAudioFetch', audio.FetchType);
+                choose('opsThemeSource', config.ThemeSource || 'LatestSeason');
+                choose('opsThemeTypes', audio.IgnoreEDs ? 'op' : (audio.IgnoreOPs ? 'ed' : 'both'));
+                choose('opsThemeChoice', audio.Choice || 'Latest');
+                choose('opsAudioOverlap', overlapValue(audio));
                 $('#opsAudioVolume').value = Math.round((audio.Volume || 0) * 100);
                 showVolume($('#opsAudioVolume'), $('#opsAudioVolumeOut'));
 
-                $('#opsVideoFetch').value = video.FetchType;
-                $('#opsVideoOverlap').value = overlapValue(video);
+                choose('opsVideoFetch', video.FetchType);
+                choose('opsVideoOverlap', overlapValue(video));
                 $('#opsVideoCredits').checked = !!video.IgnoreThemesWithCredits;
                 $('#opsVideoVolume').value = Math.round((video.Volume || 0) * 100);
                 showVolume($('#opsVideoVolume'), $('#opsVideoVolumeOut'));
-                showVideoState(video.FetchType);
 
                 $('#opsCheckYear').checked = config.CheckYear !== false;
-                $('#opsParallelism').value = String(Math.min(4, Math.max(1, parseInt(config.DegreeOfParallelism, 10) || 1)));
+                choose('opsParallelism', Math.min(4, Math.max(1, parseInt(config.DegreeOfParallelism, 10) || 1)));
                 $('#opsForceSync').checked = !!config.ForceSync;
-            }
-
-            function showVideoState(fetchType) {
-                var state = $('#opsVideoState');
-                state.textContent = fetchType === 'None' ? t.off : t.on;
-                state.className = 'ops-pill' + (fetchType === 'None' ? '' : ' ops-pill-ok');
+                showSummaries();
             }
 
             function readForm() {
                 var audio = config.AudioSettings;
                 var video = config.VideoSettings;
-                var types = $('#opsThemeTypes').value;
+                var types = chosen('opsThemeTypes');
 
-                audio.FetchType = $('#opsAudioFetch').value;
+                audio.FetchType = chosen('opsAudioFetch');
                 audio.IgnoreOPs = video.IgnoreOPs = types === 'ed';
                 audio.IgnoreEDs = video.IgnoreEDs = types === 'op';
-                audio.Choice = video.Choice = $('#opsThemeChoice').value;
-                applyOverlap(audio, $('#opsAudioOverlap').value);
+                audio.Choice = video.Choice = chosen('opsThemeChoice');
+                applyOverlap(audio, chosen('opsAudioOverlap'));
                 audio.Volume = parseInt($('#opsAudioVolume').value, 10) / 100;
 
-                video.FetchType = $('#opsVideoFetch').value;
-                applyOverlap(video, $('#opsVideoOverlap').value);
+                video.FetchType = chosen('opsVideoFetch');
+                applyOverlap(video, chosen('opsVideoOverlap'));
                 video.IgnoreThemesWithCredits = $('#opsVideoCredits').checked;
                 video.Volume = parseInt($('#opsVideoVolume').value, 10) / 100;
 
-                config.ThemeSource = $('#opsThemeSource').value;
+                config.ThemeSource = chosen('opsThemeSource');
                 config.CheckYear = $('#opsCheckYear').checked;
-                config.DegreeOfParallelism = parseInt($('#opsParallelism').value, 10);
+                config.DegreeOfParallelism = parseInt(chosen('opsParallelism'), 10);
                 config.ForceSync = $('#opsForceSync').checked;
 
                 // Libraries are only known once the figures arrived; until then, keep the saved choice.
@@ -774,11 +913,11 @@
                 var html = '';
                 for (var i = 0; i < libraries.length; i++) {
                     var library = libraries[i];
-                    html += '<div class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
-                        + '<div class="checkboxContainer"><label class="emby-checkbox-label">'
-                        + '<input type="checkbox" is="emby-checkbox" data-id="' + escapeHtml(library.Id) + '"' + ((ticked.hasOwnProperty(library.Id) ? ticked[library.Id] : library.Included) ? ' checked' : '') + '/>'
-                        + '<span>' + escapeHtml(library.Name) + '<span class="ops-count">' + number(library.ItemCount) + '</span></span></label></div>'
-                        + '<span class="ops-lib-type">' + escapeHtml(library.CollectionType || '') + '</span></div>';
+                    var checked = ticked.hasOwnProperty(library.Id) ? ticked[library.Id] : library.Included;
+                    html += '<label class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
+                        + '<input type="checkbox" class="ops-toggle" data-id="' + escapeHtml(library.Id) + '" data-title="' + escapeHtml(library.Name) + '"' + (checked ? ' checked' : '') + '/>'
+                        + '<span class="ops-lib-card">' + icon('folder', '') + '<span class="ops-lib-name">' + escapeHtml(library.Name)
+                        + '<small>' + escapeHtml(format(t.itemsCount, number(library.ItemCount)) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
                 }
 
                 $('#opsLibraries').innerHTML = html;
@@ -788,17 +927,31 @@
                 }
 
                 applyLibraryFilter();
-                updateLibraryCount();
+                // Nothing runs without a library: the section opens by itself until one is ticked.
+                if (updateLibraryCount() === 0) {
+                    $('#opsLibDetails').open = true;
+                }
             }
 
             function updateLibraryCount() {
                 var boxes = page.querySelectorAll('#opsLibraries input[type=checkbox]');
-                var checked = 0;
+                var names = [];
                 for (var i = 0; i < boxes.length; i++) {
-                    checked += boxes[i].checked ? 1 : 0;
+                    if (boxes[i].checked) {
+                        names.push([boxes[i].getAttribute('data-title')]);
+                    }
                 }
 
-                $('#opsLibCount').textContent = format(t.selected, checked, boxes.length);
+                var count = names.length;
+                $('#opsLibCount').textContent = format(t.selected, count, boxes.length);
+                $('#opsLibTodo').style.display = count ? 'none' : '';
+                $('#opsLibDetails').classList.toggle('ops-todo', !count);
+                if (count > 3) {
+                    names = names.slice(0, 3).concat([[format(t.libMore, count - 3)]]);
+                }
+
+                $('#opsLibSummary').innerHTML = count ? tags(names) : tag(t.libTodo, 'bad');
+                return count;
             }
 
             function applyLibraryFilter() {
@@ -828,6 +981,11 @@
             function stateRow(ok, level, title, sub) {
                 var iconName = ok ? 'check_circle' : (level === 'bad' ? 'error_outline' : 'warning_amber');
                 var cls = ok ? 'ops-good' : (level === 'bad' ? 'ops-bad' : 'ops-warn');
+                // A problem shows on the folded section; so does a service that answers.
+                if (!ok || title === t.atOk) {
+                    statusTags.push([title, ok ? '' : level]);
+                }
+
                 return '<div class="ops-state-row">' + icon(iconName, cls) + '<div class="ops-state-text">' + escapeHtml(title)
                     + (sub ? '<small>' + escapeHtml(sub) + '</small>' : '') + '</div></div>';
             }
@@ -841,6 +999,7 @@
                 }
 
                 var rows = '';
+                statusTags = [];
                 var check = status.AnimeThemes;
                 if (check) {
                     var when = since(new Date(check.CheckedUtc));
@@ -875,32 +1034,16 @@
                 }
 
                 $('#opsState').innerHTML = rows;
+                showSummaries();
             }
 
             function loadStatus(recheck) {
                 return ApiClient.getJSON(ApiClient.getUrl('OpEdSync/Status', recheck ? { recheck: true } : {})).then(renderStatus).catch(function (e) {
                     console.error('OpEdSync: status failed to load', e);
                     $('#opsState').innerHTML = '<p class="ops-danger">' + escapeHtml(t.checkFailed) + '</p>';
+                    statusTags = [[t.sumCheckFailed, 'bad']];
+                    showSummaries();
                 });
-            }
-
-            // Per-viewer convenience: remember whether the help texts are hidden.
-            function readHelpPreference() {
-                try {
-                    return localStorage.getItem('opedsync-help') !== 'off';
-                } catch (e) {
-                    return true;
-                }
-            }
-
-            function showHelp(visible) {
-                page.classList.toggle('ops-no-help', !visible);
-                $('#opsHelpToggle').textContent = visible ? t.helpOn : t.helpOff;
-                try {
-                    localStorage.setItem('opedsync-help', visible ? 'on' : 'off');
-                } catch (e) {
-                    // Storage may be unavailable (private window): the choice just won't be remembered.
-                }
             }
 
             function renderStats(stats) {
@@ -919,16 +1062,17 @@
                 $('#opsCoverageSub').textContent = !anyLibrary ? '' : format(t.coverageSub, number(withTheme), number(total))
                     + (stats.FromPlugin ? ' ' + format(t.fromPlugin, number(stats.FromPlugin)) : '');
                 $('#opsCoverageBar').style.width = percent + '%';
-                $('#opsMissing').textContent = anyLibrary ? number(missing) : '—';
-                $('#opsMissingSub').textContent = !anyLibrary ? t.noLibrarySub : (missing ? t.missingSub : t.missingNone);
+                $('#opsMissing').textContent = anyLibrary ? format(t.missingTag, number(missing)) : t.nothingToCount;
 
                 var run = stats.LastRun;
+                runTags = [];
                 if (run) {
-                    $('#opsLastAdded').textContent = plural(run.Added, t.added0, t.added1, t.addedN);
+                    runTags.push([run.Crashed ? t.lastFailed : '', 'bad'], [plural(run.Failed || 0, '', t.sumFail1, t.sumFailN), 'bad']);
+                    $('#opsLastAdded').textContent = capitalize(plural(run.Added, t.added0, t.added1, t.addedN)) + '.';
                     $('#opsLastRunSub').textContent = capitalize(since(new Date(run.EndedUtc)))
                         + ', ' + plural(run.Failed, t.failed0, t.failed1, t.failedN) + '.' + (run.Cancelled ? ' ' + t.cancelled : '') + (run.Crashed ? ' ' + t.crashed : '');
                 } else {
-                    $('#opsLastAdded').textContent = '—';
+                    $('#opsLastAdded').textContent = '';
                     $('#opsLastRunSub').textContent = t.never;
                 }
 
@@ -938,9 +1082,14 @@
                 var reasons = stats.Reasons || {};
                 var order = ['NoId', 'NotOnAnimeThemes', 'NoVideo', 'YearMismatch', 'Filtered', 'DownloadFailed', 'LookupFailed', 'SharedFolder', 'NotAnalysed'];
                 var rows = '';
+                var largest = 0;
+                for (var m = 0; m < order.length; m++) {
+                    largest = Math.max(largest, reasons[order[m]] || 0);
+                }
+
                 for (var i = 0; i < order.length; i++) {
                     if (reasons[order[i]]) {
-                        rows += '<div class="ops-row"><span>' + escapeHtml(t.reasons[order[i]]) + '</span><span>' + number(reasons[order[i]]) + '</span></div>';
+                        rows += '<div class="ops-row"><span>' + escapeHtml(t.reasons[order[i]]) + '</span><span class="ops-reason-bar" aria-hidden="true"><span style="width: ' + Math.round(reasons[order[i]] / largest * 100) + '%"></span></span><span>' + number(reasons[order[i]]) + '</span></div>';
                     }
                 }
 
@@ -959,6 +1108,7 @@
 
                 $('#opsMissingList').innerHTML = list;
                 $('#opsMissingDetails').style.display = items.length ? '' : 'none';
+                showSummaries();
             }
 
             // Earliest next start among the task triggers. Daily and weekly times are read in the browser's time
@@ -1021,6 +1171,8 @@
                 $('#opsRun').disabled = running;
 
                 var schedule = nextTrigger(task.Triggers || [], task.LastExecutionResult);
+                // While it runs, the header already says so.
+                $('#opsNextTag').style.display = running ? 'none' : '';
                 if (running) {
                     $('#opsNextRun').textContent = progress + ' %';
                     $('#opsNextRunSub').textContent = t.running_sub;
@@ -1056,10 +1208,13 @@
                 $('#opsCoverage').textContent = '—';
                 $('#opsCoverageSub').textContent = '';
                 $('#opsMissing').textContent = '—';
-                $('#opsMissingSub').textContent = '';
                 $('#opsLastAdded').textContent = '—';
                 $('#opsLastRunSub').textContent = '';
                 $('#opsReasons').innerHTML = '';
+                if (!page.querySelectorAll('#opsLibraries input[type=checkbox]').length) {
+                    $('#opsLibSummary').innerHTML = tag('—');
+                }
+
                 $('#opsStatsError').textContent = t.statsFailed;
                 $('#opsStatsError').style.display = '';
             }
@@ -1095,7 +1250,12 @@
                 translatePage();
                 $('#opsLibFilter').placeholder = t.filter;
                 $('#opsLibFilter').setAttribute('aria-label', t.filter);
-                showHelp(readHelpPreference());
+                statusTags = [];
+                runTags = [];
+                $('#opsLibDetails').open = false;
+                $('#opsLibDetails').classList.toggle('ops-todo', false);
+                $('#opsLibTodo').style.display = 'none';
+                $('#opsLibSummary').innerHTML = tag('…');
                 // A page shown again starts from the server: the ticks left unsaved are dropped.
                 $('#opsLibraries').innerHTML = '<p class="ops-muted">…</p>';
                 $('#opsLibCount').textContent = '';
@@ -1134,15 +1294,15 @@
 
             $('#opsAudioVolume').addEventListener('input', function () {
                 showVolume(this, $('#opsAudioVolumeOut'));
+                showSummaries();
             });
 
             $('#opsVideoVolume').addEventListener('input', function () {
                 showVolume(this, $('#opsVideoVolumeOut'));
+                showSummaries();
             });
 
-            $('#opsVideoFetch').addEventListener('change', function () {
-                showVideoState(this.value);
-            });
+            $('#OpEdSyncConfigForm').addEventListener('change', showSummaries);
 
             function startTask() {
                 if (!task) {
@@ -1180,10 +1340,6 @@
             $('#opsLibFilter').addEventListener('input', applyLibraryFilter);
             $('#opsLibAll').addEventListener('click', function () { tickLibraries(true); });
             $('#opsLibNone').addEventListener('click', function () { tickLibraries(false); });
-
-            $('#opsHelpToggle').addEventListener('click', function () {
-                showHelp(page.classList.contains('ops-no-help'));
-            });
 
             $('#OpEdSyncConfigForm').addEventListener('submit', function (e) {
                 e.preventDefault();

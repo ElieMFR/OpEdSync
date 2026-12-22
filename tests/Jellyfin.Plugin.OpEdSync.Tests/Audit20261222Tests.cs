@@ -247,7 +247,7 @@ public class Audit20261222Tests
         where T : class
         => System.Reflection.DispatchProxy.Create<T, SharedFolderTests.UnusedProxy>();
 
-    private static string ReadPage()
+    internal static string ReadPage()
     {
         using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("Jellyfin.Plugin.OpEdSync.Configuration.configPage.html")!;
         using var reader = new StreamReader(stream);
@@ -255,31 +255,48 @@ public class Audit20261222Tests
     }
 
     // Runs the whole script of the page on a minimal DOM, then the scenario.
-    private static string RunPageScript(string scenario, string language = "fr")
+    internal static string RunPageScript(string scenario, string language = "fr")
     {
         var html = ReadPage();
         var start = html.IndexOf("<script type=\"text/javascript\">", StringComparison.Ordinal) + "<script type=\"text/javascript\">".Length;
         var source = html[start..html.IndexOf("</script>", start, StringComparison.Ordinal)];
-        var harness = "const language = " + JsonSerializer.Serialize(language) + ";\n" + """
+        var harness = "const language = " + JsonSerializer.Serialize(language) + ";\nconst markup = " + JsonSerializer.Serialize(html) + ";\n" + """
             const elements = {};
+            // The radio buttons of the page, by group name.
+            const radios = {};
+            (markup.match(/<input type="radio"[^>]*>/g) || []).forEach(function (tag) {
+                const name = /name="([^"]*)"/.exec(tag)[1];
+                (radios[name] = radios[name] || []).push({ value: /value="([^"]*)"/.exec(tag)[1], checked: false });
+            });
+            let settings = { AudioSettings: {}, VideoSettings: {} };
+            let saved = null;
             let server = {};
             let statusFails = false;
             function make() {
                 let html = '';
+                const classes = {};
                 const node = {
-                    style: {}, value: '', checked: false, disabled: false, textContent: '', boxes: [], handlers: {},
-                    classList: { toggle: function () {}, contains: function () { return false; } },
+                    style: {}, value: '', checked: false, disabled: false, textContent: '', boxes: [], handlers: {}, classes: classes,
+                    classList: { toggle: function (name, on) { classes[name] = on; }, contains: function (name) { return !!classes[name]; } },
                     addEventListener: function (name, handler) { node.handlers[name] = handler; },
                     setAttribute: function () {},
                     querySelector: function (selector) { return element(selector); },
-                    querySelectorAll: function (selector) { return selector === '#opsLibraries input[type=checkbox]' ? element('#opsLibraries').boxes : []; },
+                    querySelectorAll: function (selector) {
+                        const group = /^input\[name="(\w+)"\]$/.exec(selector);
+                        if (group) { return radios[group[1]] || []; }
+                        return selector === '#opsLibraries input[type=checkbox]' ? element('#opsLibraries').boxes : [];
+                    },
                     get innerHTML() { return html; },
                     set innerHTML(value) {
                         html = value;
                         node.boxes = (value.match(/<input type="checkbox"[^>]*>/g) || []).map(function (tag) {
                             const on = / checked/.test(tag);
-                            const id = /data-id="([^"]*)"/.exec(tag)[1];
-                            return { checked: on, defaultChecked: on, getAttribute: function () { return id; }, addEventListener: function () {} };
+                            const box = {
+                                checked: on, defaultChecked: on,
+                                getAttribute: function (name) { return new RegExp(name + '="([^"]*)"').exec(tag)[1]; },
+                                addEventListener: function (name, handler) { box[name] = handler; }
+                            };
+                            return box;
                         });
                     }
                 };
@@ -293,7 +310,7 @@ public class Audit20261222Tests
                 createElement: function () { return { set textContent(v) { this.t = v; }, get innerHTML() { return this.t; } }; }
             };
             globalThis.localStorage = { getItem: function () { return null; }, setItem: function () {} };
-            globalThis.Dashboard = { showLoadingMsg: function () {}, hideLoadingMsg: function () {}, alert: function () {} };
+            globalThis.Dashboard = { showLoadingMsg: function () {}, hideLoadingMsg: function () {}, alert: function () {}, processPluginConfigurationUpdateResult: function () {} };
             console.error = function () {};
             globalThis.ApiClient = {
                 getUrl: function (path) { return path; },
@@ -301,13 +318,16 @@ public class Audit20261222Tests
                     if (url === 'OpEdSync/Status') { return statusFails ? Promise.reject(new Error('down')) : Promise.resolve({}); }
                     return Promise.resolve({ Libraries: Object.keys(server).map(function (id) { return { Id: id, Name: id, Included: server[id] }; }) });
                 },
-                getPluginConfiguration: function () { return Promise.resolve({ AudioSettings: {}, VideoSettings: {} }); },
+                getPluginConfiguration: function () { return Promise.resolve(JSON.parse(JSON.stringify(settings))); },
+                updatePluginConfiguration: function (id, value) { saved = value; return Promise.resolve({}); },
                 getScheduledTasks: function () { return Promise.resolve([]); }
             };
             function settle() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
             async function show() { page.handlers.pageshow(); await settle(); }
             async function click(selector) { element(selector).handlers.click(); await settle(); }
             function boxes() { return element('#opsLibraries').boxes; }
+            async function save() { element('#OpEdSyncConfigForm').handlers.submit({ preventDefault: function () {} }); await settle(); }
+            function pick(name, value) { radios[name].forEach(function (r) { r.checked = r.value === value; }); element('#OpEdSyncConfigForm').handlers.change(); }
             """ + source + "\n(async function () {\n" + scenario + "\n})();\n";
         return RunNode(harness);
     }

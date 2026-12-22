@@ -59,7 +59,8 @@ public class Audit20261215Tests
         Assert.Contains("Dashboard.alert({ message: t.runMissing });", html, StringComparison.Ordinal);
         Assert.Contains("setAttribute('aria-label', t.filter)", html, StringComparison.Ordinal);
         Assert.Contains("<output id=\"opsAudioVolumeOut\" for=\"opsAudioVolume\">", html, StringComparison.Ordinal);
-        Assert.Equal(6, html.Split("class=\"ops-section-title\" role=\"heading\" aria-level=\"3\"").Length - 1);
+        Assert.Equal(5, html.Split("class=\"ops-section-title\" role=\"heading\" aria-level=\"3\"").Length - 1);
+        Assert.Equal(3, html.Split("class=\"ops-section-title\" role=\"heading\" aria-level=\"4\"").Length - 1);
         Assert.DoesNotContain("Dashboard.alert(t.", html, StringComparison.Ordinal);
         Assert.Equal(2, html.Split("\"runMissing\":").Length - 1);
     }

@@ -112,7 +112,7 @@ public class LocalizationAndReportTests
         // Its other rules stay.
         Assert.Contains("#OpEdSyncConfigPage .ops-lib-list {", html, StringComparison.Ordinal);
         Assert.Contains("#OpEdSyncConfigPage .ops-grid { grid-template-columns: minmax(0, 1fr); }", html, StringComparison.Ordinal);
-        Assert.Contains("#OpEdSyncConfigPage .ops-cards, #OpEdSyncConfigPage .ops-actions { grid-template-columns: minmax(0, 1fr); }", html, StringComparison.Ordinal);
+        Assert.Contains("#OpEdSyncConfigPage .ops-actions { grid-template-columns: minmax(0, 1fr); }", html, StringComparison.Ordinal);
         Assert.Contains(".ops-section-title", html, StringComparison.Ordinal);
     }
 }
