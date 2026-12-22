@@ -120,10 +120,10 @@ public class Audit20261222Tests
 
     // 4, 6, 7, 8: texts of the page, in both languages.
     [Theory]
-    [InlineData("À 0 %, la vidéo est muette. Jellyfin la préfère à la musique\u00a0: plus de musique sur les appareils où la case \u00ab\u00a0Génériques\u00a0\u00bb est cochée.")]
-    [InlineData("At 0 %, the video is silent. Jellyfin prefers it to the music: no more music on devices where “Theme videos” is ticked.")]
+    [InlineData("À 0 %, la vidéo est muette. Si « Génériques » est cochée, Jellyfin la joue à la place de la musique")]
+    [InlineData("At 0 %, the video is silent. If “Theme videos” is ticked, Jellyfin plays it instead of the music")]
     [InlineData("\"profileHint\": \"Pour entendre les thèmes, activez-les sur chaque appareil, TV comprise\u00a0: Affichage → Thèmes musicaux.\"")]
-    [InlineData("\"profileHint\": \"To hear the themes, turn them on for each device, TV included: Display → Theme songs.\"")]
+    [InlineData("\"profileHint\": \"To hear the themes, turn them on on each device, TV included: Display → Theme songs.\"")]
     [InlineData("\"overlap\": \"Épisode mêlé au générique\u00a0: accepter\"")]
     [InlineData("\"overlapTransitions\": \"Une courte transition au plus\"")]
     [InlineData("\"overlapStrict\": \"Aucun mélange\"")]
@@ -132,8 +132,8 @@ public class Audit20261222Tests
     [InlineData("\"overlapTransitions\": \"A short transition at most\"")]
     [InlineData("\"overlapStrict\": \"No mixing\"")]
     [InlineData("\"overlapAll\": \"Everything (the episode may play over it)\"")]
-    [InlineData("Un ending sans transition ni spoiler passe avant un opening qui en a. À égalité, l'opening gagne.")]
-    [InlineData("An ending without transition or spoiler comes before an opening that has one. On a tie, the opening wins.")]
+    [InlineData("les versions doublées, les spoilers et les transitions passent en fin de liste ; à égalité, l'opening.")]
+    [InlineData("dubbed versions, spoilers and transitions go down the list; on a tie the opening wins.")]
     [InlineData("\"Filtered\": \"Exclus par vos réglages (openings/endings, mélange, crédits)\"")]
     [InlineData("\"Filtered\": \"Excluded by your settings (openings/endings, mixing, credits)\"")]
     public void ConfigurationPage_SaysIt(string text)

@@ -96,7 +96,7 @@ If the former **AnimeThemes** plugin is installed, uninstall it: both would down
 | **When an anime has several themes, choose** | The most recent | The highest number: OP12 before OP3. Dubbed versions and themes with a spoiler come last. Or the first, as in earlier versions. This choice applies to both music and video. |
 | **Episode mixed into the theme: accept** | A short transition at most | Or no mixing, or everything (the episode may play over the theme). |
 | **Volume** | 50 % | Baked into the file. A change applies on the next run. |
-| **Theme video** | Off | Animated background on the series page. Takes a lot of disk space. At 0 % volume the video is silent, and Jellyfin prefers it to the music: no more music on devices where **Theme videos** is ticked. |
+| **Theme video** | Off | Animated background on the series page. Takes a lot of disk space. Silent by default (0 % video volume): if **Theme videos** is ticked, it replaces the music. |
 | **Check the release year** | On | Skips results whose release year differs from the media’s by more than a year. With “Its latest season”, a season that has an anime number of its own is not checked. |
 | **Simultaneous downloads** | 1 | Up to 4. 1 spares the AnimeThemes server. |
 | **Replace existing themes on every run** | Off | Downloads again and removes the plugin's themes that no longer match the settings. |
@@ -204,7 +204,7 @@ Si l'ancien plugin **AnimeThemes** est installé, désinstallez-le : les deux t�
 | **Quand un animé a plusieurs thèmes, choisir** | Le plus récent | Le plus haut numéro : OP12 avant OP3. Les versions doublées et les thèmes avec spoiler passent après. Ou le premier, comme dans les versions précédentes. Ce choix vaut pour la musique et pour la vidéo. |
 | **Épisode mêlé au générique : accepter** | Une courte transition au plus | Ou aucun mélange, ou tout (l'épisode peut passer par-dessus). |
 | **Volume** | 50 % | Appliqué dans le fichier. Un changement est pris en compte au passage suivant. |
-| **Vidéo de thème** | Désactivée | Fond animé sur la page de la série. Prend beaucoup de place sur le disque. À 0 % de volume la vidéo est muette, et Jellyfin la préfère à la musique : plus de musique sur les appareils où la case **Génériques** est cochée. |
+| **Vidéo de thème** | Désactivée | Fond animé sur la page de la série. Prend beaucoup de place sur le disque. Muette par défaut (volume vidéo à 0 %) : si **Génériques** est cochée, elle remplace la musique. |
 | **Vérifier l'année de sortie** | Activé | Écarte les résultats dont l'année de sortie est éloignée de celle du média de plus d'un an. Avec « Sa dernière saison », une saison qui a son propre numéro d'animé n'est pas vérifiée. |
 | **Téléchargements simultanés** | 1 | Jusqu'à 4. 1 ménage le serveur d'AnimeThemes. |
 | **Remplacer les thèmes existants à chaque passage** | Désactivé | Retélécharge et supprime les thèmes du plugin qui ne correspondent plus aux réglages. |
