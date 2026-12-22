@@ -357,6 +357,7 @@
                     "missingTag": "{0} sans thème",
                     "nothingToCount": "rien à compter",
                     "itemsCount": "{0} titres",
+                    "itemsCountOne": "1 titre",
                     "libTodo": "À faire\u00a0: aucune cochée",
                     "libMore": "+{0}",
                     "sumLatestSeason": "Dernière saison",
@@ -371,7 +372,7 @@
                     "sumMuted": "Muette",
                     "sumYear": "Année vérifiée",
                     "sumNoYear": "Année non vérifiée",
-                    "sumForce": "Thèmes remplacés",
+                    "sumForce": "Mise à jour activée",
                     "sumParallel": "{0} à la fois",
                     "sumFail1": "1 échec",
                     "sumFailN": "{0} échecs",
@@ -407,7 +408,7 @@
                     "themeChoice": "Quand un animé a plusieurs thèmes, choisir",
                     "choiceLatest": "Le plus récent",
                     "choiceFirst": "Le premier",
-                    "themeChoiceHelp": "Le plus récent suit la numérotation d'AnimeThemes (OP12 avant OP3), mais les versions doublées et les transitions passent en fin de liste ; à égalité, l'opening. Le premier suit l'ordre d'AnimeThemes, à qualité égale. En vidéo, les spoilers passent aussi en fin de liste. En vidéo, et avec « Le premier », les crédits à l'écran et l'origine (Blu-ray, DVD, web) comptent. Ce choix vaut pour la musique et pour la vidéo.",
+                    "themeChoiceHelp": "Le plus récent suit la numérotation d'AnimeThemes (OP12 avant OP3), mais les versions doublées et les transitions passent en fin de liste ; à égalité, l'opening. Le premier suit l'ordre d'AnimeThemes, à qualité égale. En vidéo, les spoilers passent aussi en fin de liste. Les crédits à l'écran et l'origine (Blu-ray, DVD, web) comptent en vidéo, et avec « Le premier ». Ce choix vaut pour la musique et pour la vidéo.",
                     "overlap": "Épisode mêlé au générique : accepter",
                     "overlapTransitions": "Une courte transition au plus",
                     "overlapStrict": "Aucun mélange",
@@ -508,9 +509,10 @@
                     "runNow": "Run now",
                     "running": "Running",
                     "common": "Music and video",
-                    "missingTag": "{0} without theme",
+                    "missingTag": "{0} without a theme",
                     "nothingToCount": "nothing to count",
                     "itemsCount": "{0} items",
+                    "itemsCountOne": "1 item",
                     "libTodo": "To do: none ticked",
                     "libMore": "+{0}",
                     "sumLatestSeason": "Latest season",
@@ -525,7 +527,7 @@
                     "sumMuted": "Muted",
                     "sumYear": "Year checked",
                     "sumNoYear": "Year not checked",
-                    "sumForce": "Themes replaced",
+                    "sumForce": "Updates on",
                     "sumParallel": "{0} at a time",
                     "sumFail1": "1 failure",
                     "sumFailN": "{0} failures",
@@ -561,7 +563,7 @@
                     "themeChoice": "When an anime has several themes, choose",
                     "choiceLatest": "The most recent",
                     "choiceFirst": "The first",
-                    "themeChoiceHelp": "The most recent follows AnimeThemes numbering (OP12 before OP3), but dubbed versions and transitions go down the list; on a tie the opening wins. The first follows AnimeThemes order among themes of equal quality. For video, spoilers also go down the list. For video, and with “The first”, on-screen credits and origin (Blu-ray, DVD, web) count. This choice applies to both music and video.",
+                    "themeChoiceHelp": "The most recent follows AnimeThemes numbering (OP12 before OP3), but dubbed versions and transitions go down the list; on a tie the opening wins. The first follows AnimeThemes order among themes of equal quality. For video, spoilers also go down the list. On-screen credits and origin (Blu-ray, DVD, web) count for video, and with “The first”. This choice applies to both music and video.",
                     "overlap": "Episode mixed into the theme: accept",
                     "overlapTransitions": "A short transition at most",
                     "overlapStrict": "No mixing",
@@ -917,7 +919,7 @@
                     html += '<label class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
                         + '<input type="checkbox" class="ops-toggle" data-id="' + escapeHtml(library.Id) + '" data-title="' + escapeHtml(library.Name) + '"' + (checked ? ' checked' : '') + '/>'
                         + '<span class="ops-lib-card">' + icon('folder', '') + '<span class="ops-lib-name">' + escapeHtml(library.Name)
-                        + '<small>' + escapeHtml(format(t.itemsCount, number(library.ItemCount)) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
+                        + '<small>' + escapeHtml(format(library.ItemCount === 1 ? t.itemsCountOne : t.itemsCount, number(library.ItemCount)) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
                 }
 
                 $('#opsLibraries').innerHTML = html;
