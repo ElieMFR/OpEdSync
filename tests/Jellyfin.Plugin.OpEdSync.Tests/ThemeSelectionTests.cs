@@ -132,14 +132,6 @@ public class ThemeSelectionTests
     }
 
     [Fact]
-    public void Latest_SkipsTheNewestThemeWhenItHasASpoiler()
-    {
-        var anime = Make(Theme(1, "OP1"), Theme(2, "OP2"), Theme(3, "OP3", spoiler: true));
-
-        Assert.Equal("OP2", Pick(anime, MediaType.Audio, ThemeChoice.Latest));
-    }
-
-    [Fact]
     public void Latest_PrefersACleanThemeToOneOverlappingTheEpisode()
     {
         var anime = Make(Theme(1, "OP1"), Theme(2, "OP2", overlap: OverlapType.Transition));
@@ -264,6 +256,31 @@ public class ThemeSelectionTests
         Assert.Contains("\"themeChoice\": \"When an anime has several themes, choose\"", html, StringComparison.Ordinal);
         Assert.Contains("Ce choix vaut pour la musique et pour la vidéo.", html, StringComparison.Ordinal);
         Assert.Contains("This choice applies to both music and video.", html, StringComparison.Ordinal);
+    }
+
+    // A spoiler is in the picture: it sends a theme to the end for a video, and says nothing about the music.
+    [Theory]
+    [InlineData(ThemeChoice.Latest, false, "OP3")]
+    [InlineData(ThemeChoice.Latest, true, "OP2")]
+    [InlineData(ThemeChoice.First, false, "OP1")]
+    public void ASpoiler_OnlyCountsForAVideo(ThemeChoice choice, bool forVideo, string expected)
+    {
+        var anime = Make(Theme(1, "OP1", spoiler: choice == ThemeChoice.First), Theme(2, "OP2"), Theme(3, "OP3", spoiler: true));
+
+        Assert.Equal(expected, Pick(anime, forVideo ? MediaType.Video : MediaType.Audio, choice));
+    }
+
+    // The same song in two versions: the one without spoiler is still taken.
+    [Theory]
+    [InlineData(ThemeChoice.Latest)]
+    [InlineData(ThemeChoice.First)]
+    public void ForTheMusicOfOneTheme_TheVersionWithoutSpoilerComesFirst(ThemeChoice choice)
+    {
+        var spoiler = new AnimeThemeEntry(10, 1, false, true, [Video(100, VideoSource.BD, true)]);
+        var clean = new AnimeThemeEntry(11, 2, false, false, [Video(101, VideoSource.BD, true)]);
+        var anime = Make(new AnimeTheme(1, ThemeType.OP, null, null, "OP1", [spoiler, clean]));
+
+        Assert.Equal(101, ThemeSelection.Order(anime, MediaType.Audio, Settings(choice))[0].Video.Id);
     }
 
     private static Anime Make(params AnimeTheme[] themes) => new(1, "A", "a", 2020, [], new Collection<AnimeTheme>(themes));

@@ -14,6 +14,7 @@ namespace Jellyfin.Plugin.OpEdSync;
 internal static partial class ThemeSelection
 {
     private const double AdultPenalty = 10;
+    private const double SpoilerPenalty = 50;
 
     /// <summary>
     /// Lists the usable themes of an anime, best first.
@@ -43,8 +44,13 @@ internal static partial class ThemeSelection
         if (settings.Choice == ThemeChoice.First)
         {
             // The order the plugin has always used: quality, then the order of AnimeThemes (OP1, OP2... then ED1...).
-            // The adult flag describes the picture: it only counts for a video.
-            return candidates.OrderBy(it => Rate(it) - (type == MediaType.Audio && it.Entry.Nsfw ? AdultPenalty : 0)).ToList();
+            // The adult flag and the spoiler describe the picture: they only count for a video. Between the videos of
+            // one theme, the version without spoiler is still taken.
+            return candidates
+                .OrderBy(it => Rate(it) - (type == MediaType.Audio ? PicturePenalty(it) : 0))
+                .ThenBy(it => anime.Themes.IndexOf(it.Theme))
+                .ThenBy(it => it.Entry.Spoiler)
+                .ToList();
         }
 
         // Quality first for a video (credits and the source are on screen), only what is heard for a music theme.
@@ -97,7 +103,7 @@ internal static partial class ThemeSelection
         if (theme.Entry.Spoiler)
         {
             // Huge penalty for spoilers
-            score += 50;
+            score += SpoilerPenalty;
         }
 
         // Big penalties for overlap
@@ -134,8 +140,8 @@ internal static partial class ThemeSelection
     }
 
     /// <summary>
-    /// Scores a theme on what matters for the music: a spoiler, a part of the episode over the music.
-    /// The source of the video, the credits shown on screen and the adult flag (it describes the picture) change nothing to the music.
+    /// Scores a theme on what matters for the music: a part of the episode over the music.
+    /// The source of the video, the credits shown on screen, the spoiler and the adult flag (they describe the picture) change nothing to the music.
     /// </summary>
     /// <param name="theme">The theme.</param>
     /// <returns>The score; the lowest is the best.</returns>
@@ -143,21 +149,16 @@ internal static partial class ThemeSelection
     {
         ArgumentNullException.ThrowIfNull(theme);
 
-        double score = 0;
-        if (theme.Entry.Spoiler)
-        {
-            score += 50;
-        }
-
-        score += theme.Video.Overlap switch
+        return theme.Video.Overlap switch
         {
             OverlapType.Over => 20,
             OverlapType.Transition => 15,
             _ => 0,
         };
-
-        return score;
     }
+
+    private static double PicturePenalty(FlattenedTheme theme)
+        => (theme.Entry.Nsfw ? AdultPenalty : 0) + (theme.Entry.Spoiler ? SpoilerPenalty : 0);
 
     // A version in another language or for another broadcast ("English Version"...) has its own numbering and episodes.
     private static bool IsVariant(AnimeTheme theme) => !string.IsNullOrWhiteSpace(theme.Group);

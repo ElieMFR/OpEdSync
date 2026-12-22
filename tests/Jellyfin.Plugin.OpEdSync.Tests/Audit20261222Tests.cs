@@ -132,8 +132,8 @@ public class Audit20261222Tests
     [InlineData("\"overlapTransitions\": \"A short transition at most\"")]
     [InlineData("\"overlapStrict\": \"No mixing\"")]
     [InlineData("\"overlapAll\": \"Everything (the episode may play over it)\"")]
-    [InlineData("les versions doublées, les spoilers et les transitions passent en fin de liste ; à égalité, l'opening.")]
-    [InlineData("dubbed versions, spoilers and transitions go down the list; on a tie the opening wins.")]
+    [InlineData("les versions doublées et les transitions passent en fin de liste ; à égalité, l'opening.")]
+    [InlineData("dubbed versions and transitions go down the list; on a tie the opening wins.")]
     [InlineData("\"Filtered\": \"Exclus par vos réglages (openings/endings, mélange, crédits)\"")]
     [InlineData("\"Filtered\": \"Excluded by your settings (openings/endings, mixing, credits)\"")]
     public void ConfigurationPage_SaysIt(string text)
