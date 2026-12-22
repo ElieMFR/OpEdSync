@@ -243,3 +243,5 @@ Il est basé sur [jellyfin-plugin-animethemes](https://github.com/EusthEnoptEron
 Rapports de bugs et demandes de fonctionnalités sont les bienvenus sur [GitHub](https://github.com/ElieMFR/OpEdSync/issues).
 
 Publié sous [licence GPL-3.0](./LICENSE).
+
+<!-- jf:texte version=1.6.0.0 cible=12 -->

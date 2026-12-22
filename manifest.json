@@ -10,6 +10,14 @@
         "imageUrl": "https://raw.githubusercontent.com/ElieMFR/OpEdSync/main/logo.png",
         "versions": [
             {
+                "checksum": "073a5d1829784e7e2fc9f00c6dc6bb64",
+                "changelog": "<a style='color:white;text-decoration:none' href=\"https://github.com/ElieMFR/OpEdSync/releases/tag/1.6.0.0\">📋 <span style='text-decoration:underline'>Release Notes 1.6.0.0</span></a>",
+                "targetAbi": "12.0.0.0",
+                "sourceUrl": "https://github.com/ElieMFR/OpEdSync/releases/download/1.6.0.0/opedsync_1.6.0.0.zip",
+                "timestamp": "2026-12-22T16:27:42Z",
+                "version": "1.6.0.0"
+            },
+            {
                 "checksum": "da45073a0c6b25f21903ddb2903fe825",
                 "changelog": "<a style='color:white;text-decoration:none' href=\"https://github.com/ElieMFR/OpEdSync/releases/tag/1.5.12.0\">📋 <span style='text-decoration:underline'>Release Notes 1.5.12.0</span></a>",
                 "targetAbi": "12.0.0.0",
