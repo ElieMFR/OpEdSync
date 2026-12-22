@@ -254,8 +254,8 @@ public class ThemeSelectionTests
 
         Assert.Contains("\"themeChoice\": \"Quand un animé a plusieurs thèmes, choisir\"", html, StringComparison.Ordinal);
         Assert.Contains("\"themeChoice\": \"When an anime has several themes, choose\"", html, StringComparison.Ordinal);
-        Assert.Contains("Ce choix vaut pour la musique et pour la vidéo.", html, StringComparison.Ordinal);
-        Assert.Contains("This choice applies to both music and video.", html, StringComparison.Ordinal);
+        Assert.Contains("\"common\": \"Musique et vidéo\"", html, StringComparison.Ordinal);
+        Assert.Contains("\"common\": \"Music and video\"", html, StringComparison.Ordinal);
     }
 
     // A spoiler is in the picture: it sends a theme to the end for a video, and says nothing about the music.

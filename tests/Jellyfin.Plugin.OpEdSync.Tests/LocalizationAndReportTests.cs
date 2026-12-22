@@ -92,8 +92,8 @@ public class LocalizationAndReportTests
         using var stream = typeof(Plugin).Assembly.GetManifestResourceStream("Jellyfin.Plugin.OpEdSync.Configuration.configPage.html")!;
         var html = new System.IO.StreamReader(stream).ReadToEnd();
 
-        Assert.Contains("une saison qui a son propre numéro d’animé n’est pas vérifiée.", html, StringComparison.Ordinal);
-        Assert.Contains("a season that has an anime number of its own is not checked.", html, StringComparison.Ordinal);
+        Assert.Contains("Ignoré pour une saison qui a son propre identifiant.", html, StringComparison.Ordinal);
+        Assert.Contains("Not applied to a season with its own ID.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Ça évite la plupart des identifiants erronés", html, StringComparison.Ordinal);
     }
 
