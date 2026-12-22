@@ -1,9 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.OpEdSync.Api;
 using Jellyfin.Plugin.OpEdSync.Reports;
+using MediaBrowser.Controller.Entities;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.OpEdSync.Tasks;
@@ -65,7 +68,7 @@ public abstract class BaseThemeSearchTask
                 return;
             }
 
-            var candidates = items.Where(it => _downloader.ShouldUpdate(it, configuration)).ToList();
+            var candidates = SelectCandidates(items, it => _downloader.ShouldUpdate(it, configuration), report, _logger);
             report.Candidates = candidates.Count;
 
             // Look the anime up in chunks; report progress so the bar does not sit at 0 % meanwhile.
@@ -95,16 +98,7 @@ public abstract class BaseThemeSearchTask
 
             await Parallel.ForEachAsync(itemsWithAnime, options, async (item, ct) =>
             {
-                try
-                {
-                    await _downloader.HandleAsync(item.Item, item.Anime.First(), configuration, report, ct).ConfigureAwait(false);
-                }
-                catch (Exception e) when (e is not OperationCanceledException || ThemeFileRules.IsTimeout(e, ct))
-                {
-                    // One broken item must not stop the others.
-                    _logger.LogError(e, "[{Id}] Failed to process {Name}", item.Item.Id, item.Item.Name);
-                    report.SetReason(item.Item.Id, MissingReason.DownloadFailed);
-                }
+                await ProcessItemAsync(item.Item, () => _downloader.HandleAsync(item.Item, item.Anime.First(), configuration, report, ct), report, _logger, ct).ConfigureAwait(false);
 
                 var done = Interlocked.Increment(ref counter);
                 progress.Report(LookupShare + (done / (double)count * (100 - LookupShare)));
@@ -127,6 +121,67 @@ public abstract class BaseThemeSearchTask
             var (cancelled, crashed) = EndOf(ended);
             _summaryStore.Save(report.ToSummary(cancelled, crashed));
             _statsService.Invalidate();
+        }
+    }
+
+    /// <summary>
+    /// Keeps the items to work on.
+    /// </summary>
+    /// <param name="items">Items of the selected libraries.</param>
+    /// <param name="shouldUpdate">Tells whether an item has to be processed.</param>
+    /// <param name="report">Report of the run.</param>
+    /// <param name="logger">Logger.</param>
+    /// <returns>The candidates.</returns>
+    internal static List<BaseItem> SelectCandidates(IEnumerable<BaseItem> items, Func<BaseItem, bool> shouldUpdate, RunReport report, ILogger logger)
+    {
+        var candidates = new List<BaseItem>();
+        foreach (var item in items)
+        {
+            try
+            {
+                if (shouldUpdate(item))
+                {
+                    candidates.Add(item);
+                }
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // A theme folder that cannot be read must not stop the whole run.
+                logger.LogError(e, "[{Id}] Failed to check {Name}", item.Id, item.Name);
+                report.CountFailed();
+            }
+        }
+
+        return candidates;
+    }
+
+    /// <summary>
+    /// Processes one item of a run.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="process">What to do with it.</param>
+    /// <param name="report">Report of the run.</param>
+    /// <param name="logger">Logger.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that ends with the item.</returns>
+    internal static async ValueTask ProcessItemAsync(BaseItem item, Func<ValueTask> process, RunReport report, ILogger logger, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await process().ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException || ThemeFileRules.IsTimeout(e, cancellationToken))
+        {
+            // One broken item must not stop the others.
+            logger.LogError(e, "[{Id}] Failed to process {Name}", item.Id, item.Name);
+
+            // A failed download of this item is already counted: not twice.
+            if (!report.HasReason(item.Id, MissingReason.DownloadFailed))
+            {
+                report.CountFailed();
+            }
+
+            report.SetReason(item.Id, MissingReason.DownloadFailed);
         }
     }
 

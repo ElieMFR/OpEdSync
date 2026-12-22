@@ -532,9 +532,9 @@ public class AnimeThemesDownloader
     }
 
     /// <summary>
-    /// Builds the ffmpeg arguments that convert a downloaded file into a theme. Only the local input file may be
-    /// read (<c>-protocol_whitelist file</c> comes before <c>-i</c>): ffmpeg then refuses any network address a
-    /// crafted file could point at.
+    /// Builds the ffmpeg arguments that convert a downloaded file into a theme. The two whitelists come before
+    /// <c>-i</c>: <c>-protocol_whitelist file</c> refuses any network address a crafted file could point at, and
+    /// <c>-format_whitelist</c> reads only the containers of a theme, never a playlist that would open other local files.
     /// </summary>
     /// <param name="type">Kind of theme.</param>
     /// <param name="inputFile">Downloaded file, a local path.</param>
@@ -543,7 +543,7 @@ public class AnimeThemesDownloader
     /// <returns>The arguments, in order.</returns>
     internal static List<string> BuildFfmpegArguments(MediaType type, string inputFile, double volume, string outputFile)
     {
-        var arguments = new List<string> { "-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-i", inputFile };
+        var arguments = new List<string> { "-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-format_whitelist", "ogg,matroska,webm", "-i", inputFile };
 
         if (type == MediaType.Video)
         {
@@ -673,8 +673,8 @@ public class AnimeThemesDownloader
 
     private static bool IsSatisfied(BaseItem item, PluginConfiguration configuration)
     {
-        var audioSatisfied = item.GetThemeSongs().Count > 0 || configuration.AudioSettings.FetchType == FetchType.None;
-        var videoSatisfied = item.GetThemeVideos().Count > 0 || configuration.VideoSettings.FetchType == FetchType.None;
+        var audioSatisfied = configuration.AudioSettings.FetchType == FetchType.None || item.GetThemeSongs().Count > 0;
+        var videoSatisfied = configuration.VideoSettings.FetchType == FetchType.None || item.GetThemeVideos().Count > 0;
 
         return audioSatisfied && videoSatisfied;
     }

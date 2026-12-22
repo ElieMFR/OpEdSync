@@ -55,6 +55,15 @@ public sealed class RunReport
         => _reasons.AddOrUpdate(itemId, reason, (_, current) => reason > current ? reason : current);
 
     /// <summary>
+    /// Tells whether this reason is the one recorded for an item.
+    /// </summary>
+    /// <param name="itemId">Item ID.</param>
+    /// <param name="reason">Reason.</param>
+    /// <returns>Whether it is.</returns>
+    public bool HasReason(Guid itemId, MissingReason reason)
+        => _reasons.TryGetValue(itemId, out var current) && current == reason;
+
+    /// <summary>
     /// Forgets the reason of an item that finally got a theme.
     /// </summary>
     /// <param name="itemId">Item ID.</param>
@@ -72,7 +81,7 @@ public sealed class RunReport
     public void CountRemoved(int count) => Interlocked.Add(ref _removed, count);
 
     /// <summary>
-    /// Counts a failed download.
+    /// Counts a failed download, or an item that could not be processed.
     /// </summary>
     public void CountFailed() => Interlocked.Increment(ref _failed);
 

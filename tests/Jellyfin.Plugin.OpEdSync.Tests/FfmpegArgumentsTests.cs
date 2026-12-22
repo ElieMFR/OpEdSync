@@ -23,7 +23,12 @@ public class FfmpegArgumentsTests
         Assert.True(whitelist >= 0, "-protocol_whitelist is missing");
         Assert.Equal("file", arguments[whitelist + 1]);
         Assert.True(whitelist < input, "-protocol_whitelist must come before -i");
-        Assert.Equal(whitelist + 2, input);
+        
+        // Only the containers of a theme are read: a playlist would make ffmpeg open other local files.
+        var formats = arguments.IndexOf("-format_whitelist");
+        Assert.True(formats >= 0, "-format_whitelist is missing");
+        Assert.Equal("ogg,matroska,webm", arguments[formats + 1]);
+        Assert.Equal(formats + 2, input);
     }
 
     [Theory]
@@ -46,7 +51,7 @@ public class FfmpegArgumentsTests
     {
         var arguments = AnimeThemesDownloader.BuildFfmpegArguments(MediaType.Audio, Input, 0.5, Output);
 
-        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-i", Input, "-filter:a", "volume=0.50", "-f", "mp3", Output], arguments);
+        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-format_whitelist", "ogg,matroska,webm", "-i", Input, "-filter:a", "volume=0.50", "-f", "mp3", Output], arguments);
     }
 
     [Fact]
@@ -54,7 +59,7 @@ public class FfmpegArgumentsTests
     {
         var arguments = AnimeThemesDownloader.BuildFfmpegArguments(MediaType.Video, Input, 0.8, Output);
 
-        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-i", Input, "-c:v", "copy", "-filter:a", "volume=0.80", "-f", "webm", Output], arguments);
+        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-format_whitelist", "ogg,matroska,webm", "-i", Input, "-c:v", "copy", "-filter:a", "volume=0.80", "-f", "webm", Output], arguments);
     }
 
     [Fact]
@@ -62,6 +67,6 @@ public class FfmpegArgumentsTests
     {
         var arguments = AnimeThemesDownloader.BuildFfmpegArguments(MediaType.Video, Input, 0.0, Output);
 
-        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-i", Input, "-c:v", "copy", "-an", "-f", "webm", Output], arguments);
+        Assert.Equal(["-y", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file", "-format_whitelist", "ogg,matroska,webm", "-i", Input, "-c:v", "copy", "-an", "-f", "webm", Output], arguments);
     }
 }

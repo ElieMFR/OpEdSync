@@ -331,7 +331,7 @@
                     "fromPlugin": "OpEdSync en a téléchargé {0}.",
                     "missingSub": "Les raisons sont détaillées plus bas.",
                     "missingNone": "Tous les médias ont un thème.",
-                    "profileHint": "Pour entendre les thèmes, activez-les dans votre profil : Affichage → Thèmes musicaux.",
+                    "profileHint": "Pour entendre les thèmes, activez-les sur chaque appareil, TV comprise : Affichage → Thèmes musicaux.",
                     "reasonsTitle": "Pourquoi {0} séries et films n'ont pas de thème",
                     "reasonsTitleOne": "Pourquoi 1 série ou film n'a pas de thème",
                     "reasonsTitleNone": "Tous les médias ont un thème",
@@ -354,18 +354,18 @@
                     "themeChoice": "Quand un animé a plusieurs thèmes, choisir",
                     "choiceLatest": "Le plus récent",
                     "choiceFirst": "Le premier",
-                    "themeChoiceHelp": "Le plus récent suit la numérotation d'AnimeThemes : OP12 passe avant OP3. Un thème avec spoiler et les versions doublées passent après les autres. Ce choix vaut pour la musique et pour la vidéo.",
-                    "overlap": "Génériques qui débordent sur l'épisode",
-                    "overlapTransitions": "Propres, ou avec une courte transition",
-                    "overlapStrict": "Propres uniquement",
-                    "overlapAll": "Tous",
+                    "themeChoiceHelp": "Le plus récent suit la numérotation d'AnimeThemes : OP12 passe avant OP3. Un thème avec spoiler et les versions doublées passent après les autres. Un ending sans transition ni spoiler passe avant un opening qui en a. À égalité, l'opening gagne. Pour la vidéo, les crédits à l'écran et la source comptent aussi. Avec « Le premier », ils comptent aussi pour la musique, et à égalité l'ordre d'AnimeThemes décide. Ce choix vaut pour la musique et pour la vidéo.",
+                    "overlap": "Épisode mêlé au générique : accepter",
+                    "overlapTransitions": "Une courte transition au plus",
+                    "overlapStrict": "Aucun mélange",
+                    "overlapAll": "Tout (l'épisode peut passer par-dessus)",
                     "overlapHelp": "Une transition garde quelques secondes de l'épisode au début ou à la fin. Une version propre est toujours préférée.",
                     "volume": "Volume",
                     "volumeHelp": "Le volume est appliqué dans le fichier. Un changement s’applique au passage suivant.",
                     "video": "Thèmes vidéo",
                     "videoHelp": "Le générique s’affiche en vidéo, en fond de la page de la série. Ça prend beaucoup de place sur le disque.",
                     "noCredits": "Sans crédits à l'écran",
-                    "videoVolumeHelp": "À 0 %, la piste audio est retirée.",
+                    "videoVolumeHelp": "À 0 %, la vidéo est muette. Jellyfin la préfère à la musique : plus de musique sur les appareils où la case « Génériques » est cochée.",
                     "advanced": "Avancé",
                     "checkYear": "Vérifier l'année de sortie",
                     "checkYearHelp": "Écarte les résultats dont l’année de sortie est éloignée de celle du média de plus d’un an. Avec « Sa dernière saison », une saison qui a son propre numéro d’animé n’est pas vérifiée.",
@@ -407,6 +407,7 @@
                     "noLibrarySub": "Aucune bibliothèque n'est cochée.",
                     "justNow": "à l'instant",
                     "checking": "Vérification en cours…",
+                    "checkFailed": "La vérification a échoué. Réessayez avec « Vérifier AnimeThemes ».",
                     "helpOn": "Masquer les aides",
                     "helpOff": "Afficher les aides",
                     "releaseNotes": "Notes de version",
@@ -449,7 +450,7 @@
                         "NotOnAnimeThemes": "Introuvable sur AnimeThemes",
                         "NoVideo": "Pas encore de vidéo sur AnimeThemes",
                         "YearMismatch": "Année trop éloignée (identifiant douteux)",
-                        "Filtered": "Génériques exclus par vos réglages",
+                        "Filtered": "Exclus par vos réglages (openings/endings, mélange, crédits)",
                         "DownloadFailed": "Échec du téléchargement",
                         "LookupFailed": "AnimeThemes n’a pas répondu",
                         "SharedFolder": "Film rangé avec d’autres dans un même dossier : Jellyfin ne lui associe aucun générique",
@@ -470,7 +471,7 @@
                     "fromPlugin": "OpEdSync downloaded {0} of them.",
                     "missingSub": "The reasons are listed below.",
                     "missingNone": "Every item has a theme.",
-                    "profileHint": "To hear the themes, turn them on in your profile: Display → Theme songs.",
+                    "profileHint": "To hear the themes, turn them on for each device, TV included: Display → Theme songs.",
                     "reasonsTitle": "Why {0} series and movies have no theme",
                     "reasonsTitleOne": "Why 1 series or movie has no theme",
                     "reasonsTitleNone": "Every item has a theme",
@@ -493,18 +494,18 @@
                     "themeChoice": "When an anime has several themes, choose",
                     "choiceLatest": "The most recent",
                     "choiceFirst": "The first",
-                    "themeChoiceHelp": "The most recent follows the numbering of AnimeThemes: OP12 comes before OP3. Themes with a spoiler and dubbed versions come after the others. This choice applies to both music and video.",
-                    "overlap": "Themes that overlap with the episode",
-                    "overlapTransitions": "Clean, or with a short transition",
-                    "overlapStrict": "Clean only",
-                    "overlapAll": "All",
+                    "themeChoiceHelp": "The most recent follows the numbering of AnimeThemes: OP12 comes before OP3. Themes with a spoiler and dubbed versions come after the others. An ending without transition or spoiler comes before an opening that has one. On a tie, the opening wins. For video, on-screen credits and the source count too. With “The first”, they also count for music, and on a tie the order of AnimeThemes decides. This choice applies to both music and video.",
+                    "overlap": "Episode mixed into the theme: accept",
+                    "overlapTransitions": "A short transition at most",
+                    "overlapStrict": "No mixing",
+                    "overlapAll": "Everything (the episode may play over it)",
                     "overlapHelp": "A transition keeps a few seconds of the episode at the start or the end. A clean version is always preferred.",
                     "volume": "Volume",
                     "volumeHelp": "The volume is baked into the file. A change applies on the next run.",
                     "video": "Theme videos",
                     "videoHelp": "The theme shows as a video behind the series page. It takes a lot of disk space.",
                     "noCredits": "Without on-screen credits",
-                    "videoVolumeHelp": "At 0 %, the audio track is removed.",
+                    "videoVolumeHelp": "At 0 %, the video is silent. Jellyfin prefers it to the music: no more music on devices where “Theme videos” is ticked.",
                     "advanced": "Advanced",
                     "checkYear": "Check the release year",
                     "checkYearHelp": "Skips results whose release year differs from the media’s by more than a year. With “Its latest season”, a season that has an anime number of its own is not checked.",
@@ -546,6 +547,7 @@
                     "noLibrarySub": "No library is ticked.",
                     "justNow": "just now",
                     "checking": "Checking…",
+                    "checkFailed": "The check failed. Try again with “Check AnimeThemes”.",
                     "helpOn": "Hide help",
                     "helpOff": "Show help",
                     "releaseNotes": "Release notes",
@@ -588,7 +590,7 @@
                         "NotOnAnimeThemes": "Not found on AnimeThemes",
                         "NoVideo": "No video on AnimeThemes yet",
                         "YearMismatch": "Release year too far (doubtful ID)",
-                        "Filtered": "Themes excluded by your settings",
+                        "Filtered": "Excluded by your settings (openings/endings, mixing, credits)",
                         "DownloadFailed": "Download failed",
                         "LookupFailed": "AnimeThemes did not answer",
                         "SharedFolder": "Movie stored with others in one folder: Jellyfin attaches no theme to it",
@@ -766,11 +768,13 @@
             }
 
             function renderLibraries(libraries) {
-                // The ticks the user changed and did not save are kept when the list is rebuilt.
+                // The ticks the user changed and did not save are kept when the list is rebuilt; the others follow the server.
                 var ticked = {};
                 var current = page.querySelectorAll('#opsLibraries input[type=checkbox]');
                 for (var k = 0; k < current.length; k++) {
-                    ticked[current[k].getAttribute('data-id')] = current[k].checked;
+                    if (current[k].checked !== current[k].defaultChecked) {
+                        ticked[current[k].getAttribute('data-id')] = current[k].checked;
+                    }
                 }
 
                 var html = '';
@@ -880,7 +884,10 @@
             }
 
             function loadStatus(recheck) {
-                return ApiClient.getJSON(ApiClient.getUrl('OpEdSync/Status', recheck ? { recheck: true } : {})).then(renderStatus);
+                return ApiClient.getJSON(ApiClient.getUrl('OpEdSync/Status', recheck ? { recheck: true } : {})).then(renderStatus).catch(function (e) {
+                    console.error('OpEdSync: status failed to load', e);
+                    $('#opsState').innerHTML = '<p class="ops-danger">' + escapeHtml(t.checkFailed) + '</p>';
+                });
             }
 
             // Per-viewer convenience: remember whether the help texts are hidden.
@@ -1096,9 +1103,10 @@
                 $('#opsLibFilter').placeholder = t.filter;
                 $('#opsLibFilter').setAttribute('aria-label', t.filter);
                 showHelp(readHelpPreference());
-                loadStatus(false).catch(function (e) {
-                    console.error('OpEdSync: status failed to load', e);
-                });
+                // A page shown again starts from the server: the ticks left unsaved are dropped.
+                $('#opsLibraries').innerHTML = '<p class="ops-muted">…</p>';
+                $('#opsLibCount').textContent = '';
+                loadStatus(false);
                 Dashboard.showLoadingMsg();
 
                 // The settings show at once; the figures take about a second and fill in when they arrive.

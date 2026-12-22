@@ -46,7 +46,7 @@
 1. Add the repository and install **OpEdSync** from the Catalog, then restart Jellyfin: see [Installation](#-installation).
 2. In **Dashboard → Plugins → OpEdSync**, tick your **anime libraries** and **Save**.
 3. Click **Run now**.
-4. In your profile, **Display → Theme songs**: turn it on.
+4. On each device, TV included: **Display → Theme songs**, turn it on.
 
 Open an anime: its opening plays in the background. The dashboard at the top of the settings tells you how many series have a theme, and why the others don't.
 
@@ -94,9 +94,9 @@ If the former **AnimeThemes** plugin is installed, uninstall it: both would down
 | **For series, use** | The latest season | Or the series itself, usually season 1. |
 | **Openings and endings** | Both | Or openings only, or endings only. |
 | **When an anime has several themes, choose** | The most recent | The highest number: OP12 before OP3. Dubbed versions and themes with a spoiler come last. Or the first, as in earlier versions. This choice applies to both music and video. |
-| **Themes that overlap with the episode** | Accept simple transitions | Or clean themes only, or accept everything. |
+| **Episode mixed into the theme: accept** | A short transition at most | Or no mixing, or everything (the episode may play over the theme). |
 | **Volume** | 50 % | Baked into the file. A change applies on the next run. |
-| **Theme video** | Off | Animated background on the series page. Takes a lot of disk space. |
+| **Theme video** | Off | Animated background on the series page. Takes a lot of disk space. At 0 % volume the video is silent, and Jellyfin prefers it to the music: no more music on devices where **Theme videos** is ticked. |
 | **Check the release year** | On | Skips results whose release year differs from the media’s by more than a year. With “Its latest season”, a season that has an anime number of its own is not checked. |
 | **Simultaneous downloads** | 1 | Up to 4. 1 spares the AnimeThemes server. |
 | **Replace existing themes on every run** | Off | Downloads again and removes the plugin's themes that no longer match the settings. |
@@ -107,7 +107,7 @@ The scheduled task **Search for anime themes** runs every 12 hours.
 
 | Issue | Solution |
 |-------|----------|
-| **No theme plays** | Turn on **Theme songs** in your profile's display settings. |
+| **No theme plays** | Turn on **Theme songs** in the display settings of that device: the setting is per device, TV included. |
 | **A series has no theme** | Open the OpEdSync settings: the dashboard gives the reason. "No ID" means your metadata plugins did not identify it. |
 | **A western film or series plays an anime opening** | A metadata plugin gave it a wrong ID. Untick that library in OpEdSync, keep **Check the release year** on, and delete the wrong file in its `theme-music` folder. |
 | **Every item says "Not analysed yet"** | Click **Run now**: the reasons are filled by the first run. |
@@ -154,7 +154,7 @@ Released under the [GPL-3.0 License](./LICENSE).
 1. Ajoutez le dépôt et installez **OpEdSync** depuis le Catalogue, puis redémarrez Jellyfin : voir [Installation](#-installation-1).
 2. Dans **Tableau de bord → Extensions → OpEdSync**, cochez vos **bibliothèques d'anime** et **Enregistrez**.
 3. Cliquez sur **Lancer maintenant**.
-4. Dans votre profil, **Affichage → Thèmes musicaux** : activez-les.
+4. Sur chaque appareil, TV comprise : **Affichage → Thèmes musicaux**, activez-les.
 
 Ouvrez un animé : son générique se joue en fond. Le tableau de bord en haut des réglages indique combien de séries ont un thème, et pourquoi les autres n'en ont pas.
 
@@ -202,9 +202,9 @@ Si l'ancien plugin **AnimeThemes** est installé, désinstallez-le : les deux t�
 | **Pour les séries, utiliser** | La dernière saison | Ou la série elle-même, en général la saison 1. |
 | **Openings et endings** | Les deux | Ou openings seulement, ou endings seulement. |
 | **Quand un animé a plusieurs thèmes, choisir** | Le plus récent | Le plus haut numéro : OP12 avant OP3. Les versions doublées et les thèmes avec spoiler passent après. Ou le premier, comme dans les versions précédentes. Ce choix vaut pour la musique et pour la vidéo. |
-| **Génériques qui débordent sur l'épisode** | Accepter les simples transitions | Ou génériques propres seulement, ou tout accepter. |
+| **Épisode mêlé au générique : accepter** | Une courte transition au plus | Ou aucun mélange, ou tout (l'épisode peut passer par-dessus). |
 | **Volume** | 50 % | Appliqué dans le fichier. Un changement est pris en compte au passage suivant. |
-| **Vidéo de thème** | Désactivée | Fond animé sur la page de la série. Prend beaucoup de place sur le disque. |
+| **Vidéo de thème** | Désactivée | Fond animé sur la page de la série. Prend beaucoup de place sur le disque. À 0 % de volume la vidéo est muette, et Jellyfin la préfère à la musique : plus de musique sur les appareils où la case **Génériques** est cochée. |
 | **Vérifier l'année de sortie** | Activé | Écarte les résultats dont l'année de sortie est éloignée de celle du média de plus d'un an. Avec « Sa dernière saison », une saison qui a son propre numéro d'animé n'est pas vérifiée. |
 | **Téléchargements simultanés** | 1 | Jusqu'à 4. 1 ménage le serveur d'AnimeThemes. |
 | **Remplacer les thèmes existants à chaque passage** | Désactivé | Retélécharge et supprime les thèmes du plugin qui ne correspondent plus aux réglages. |
@@ -215,7 +215,7 @@ La tâche planifiée **Rechercher les thèmes d'anime** tourne toutes les 12 heu
 
 | Problème | Solution |
 |-------|----------|
-| **Aucun thème ne se joue** | Activez les **Thèmes musicaux** dans les réglages d'affichage de votre profil. |
+| **Aucun thème ne se joue** | Activez les **Thèmes musicaux** dans les réglages d'affichage de l'appareil : le réglage est propre à chaque appareil, TV comprise. |
 | **Une série n'a pas de thème** | Ouvrez les réglages d'OpEdSync : le tableau de bord donne la raison. « Aucun identifiant » veut dire que vos plugins de métadonnées ne l'ont pas identifiée. |
 | **Un film ou une série occidentale joue un générique d'animé** | Un plugin de métadonnées lui a donné un mauvais identifiant. Décochez cette bibliothèque dans OpEdSync, gardez **Vérifier l'année de sortie** activé, et supprimez le mauvais fichier dans son dossier `theme-music`. |
 | **Tout est « Pas encore analysé »** | Cliquez sur **Lancer maintenant** : les raisons sont remplies par le premier passage. |
