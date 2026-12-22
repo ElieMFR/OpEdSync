@@ -26,6 +26,9 @@
         #OpEdSyncConfigPage .ops-bar { flex: 1 1 10em; height: 0.6em; border-radius: 0.3em; background: rgba(128, 128, 128, 0.25); overflow: hidden; }
         #OpEdSyncConfigPage .ops-bar > div { height: 100%; background: #00a4dc; width: 0; }
         #OpEdSyncConfigPage .ops-tag { display: inline-block; font-size: 0.85em; padding: 0.2em 0.7em; margin: 0.15em 0.35em 0.15em 0; border-radius: 1em; background: rgba(128, 128, 128, 0.22); }
+        #OpEdSyncConfigPage button.ops-tag-link { border: 0; color: inherit; font: inherit; font-size: 0.85em; cursor: pointer; text-decoration: underline; }
+        #OpEdSyncConfigPage button.ops-tag-link:disabled { cursor: default; text-decoration: none; }
+        #OpEdSyncConfigPage button.ops-tag-link:focus-visible { outline: 2px solid #00a4dc; outline-offset: 2px; }
         #OpEdSyncConfigPage .ops-tag-bad { background: rgba(229, 115, 115, 0.35); }
         #OpEdSyncConfigPage .ops-tag-warn { background: rgba(255, 183, 77, 0.25); }
         #OpEdSyncConfigPage .ops-acc { border-radius: 0.5em; background: rgba(128, 128, 128, 0.09); border: 1px solid transparent; margin-bottom: 0.7em; }
@@ -136,7 +139,7 @@
                 <span class="ops-percent" id="opsCoverage">…</span>
                 <span class="ops-muted" data-ops-t="coverage"></span>
                 <div class="ops-bar"><div id="opsCoverageBar"></div></div>
-                <span class="ops-tag" id="opsMissing">…</span>
+                <button type="button" class="ops-tag ops-tag-link" id="opsMissing" disabled>…</button>
                 <span class="ops-tag" id="opsNextTag"><span data-ops-t="nextRun"></span> <span id="opsNextRun">…</span></span>
             </div>
             <p class="ops-danger" id="opsStatsError" role="alert" style="display: none;"></p>
@@ -272,7 +275,7 @@
                     </div>
                 </details>
 
-                <details class="ops-acc">
+                <details class="ops-acc" id="opsAdvancedDetails">
                     <summary>
                         <span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span>
                         <span class="ops-section-title" role="heading" aria-level="3"><span class="material-icons tune" aria-hidden="true"></span><span data-ops-t="advanced"></span></span>
@@ -1110,6 +1113,7 @@
 
                 $('#opsMissingList').innerHTML = list;
                 $('#opsMissingDetails').style.display = items.length ? '' : 'none';
+                $('#opsMissing').disabled = !items.length;
                 showSummaries();
             }
 
@@ -1328,6 +1332,16 @@
             }
 
             $('#opsRun').addEventListener('click', startTask);
+            // The list sits at the bottom of a folded section: the count at the top leads there.
+            $('#opsMissing').addEventListener('click', function () {
+                $('#opsAdvancedDetails').open = true;
+                $('#opsMissingDetails').open = true;
+                var summary = $('#opsMissingDetails').querySelector('summary');
+                if (summary.focus) {
+                    summary.focus();
+                    summary.scrollIntoView({ block: 'start' });
+                }
+            });
 
             $('#opsActionRefresh').addEventListener('click', function () {
                 $('#opsCoverage').textContent = '…';

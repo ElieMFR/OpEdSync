@@ -106,6 +106,20 @@ public class SettingsPageTests
         Assert.Contains(todo, lines[1], StringComparison.Ordinal);
     }
 
+    // The count of items without theme opens their list, which sits in a folded section.
+    [Fact]
+    public void TheCountWithoutTheme_OpensTheList()
+    {
+        var output = Audit20261222Tests.RunPageScript("""
+            server = { a: true };
+            await show();
+            await click('#opsMissing');
+            console.log(JSON.stringify([!!element('#opsAdvancedDetails').open, !!element('#opsMissingDetails').open]));
+            """);
+
+        Assert.Equal("[true,true]", output.Trim());
+    }
+
     // Every radio group of the form is read back when saving: a group nobody reads would be silently lost.
     [Fact]
     public void EveryChoiceAndSwitch_IsReadWhenSaving()
