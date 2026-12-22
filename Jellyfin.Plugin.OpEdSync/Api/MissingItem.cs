@@ -1,5 +1,3 @@
-using System;
-
 namespace Jellyfin.Plugin.OpEdSync.Api;
 
 /// <summary>
@@ -7,11 +5,6 @@ namespace Jellyfin.Plugin.OpEdSync.Api;
 /// </summary>
 public sealed class MissingItem
 {
-    /// <summary>
-    /// Gets or sets the item ID.
-    /// </summary>
-    public Guid Id { get; set; }
-
     /// <summary>
     /// Gets or sets the item name.
     /// </summary>

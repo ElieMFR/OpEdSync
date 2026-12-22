@@ -8,7 +8,6 @@
 <div id="OpEdSyncConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
      data-require="emby-input,emby-button,emby-select,emby-checkbox">
     <style>
-        #OpEdSyncConfigPage .ops-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1em; }
         #OpEdSyncConfigPage .ops-pill { display: inline-block; font-size: 0.8em; padding: 0.25em 0.8em; border-radius: 1em; background: rgba(128, 128, 128, 0.2); }
         #OpEdSyncConfigPage .ops-pill-ok { background: rgba(76, 175, 80, 0.25); }
         #OpEdSyncConfigPage .ops-pill-run { background: rgba(0, 164, 220, 0.3); }
@@ -63,7 +62,7 @@
         #OpEdSyncConfigPage .ops-good { color: #66bb6a; }
         #OpEdSyncConfigPage .ops-warn { color: #ffb74d; }
         #OpEdSyncConfigPage .ops-bad { color: #e57373; }
-        #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-gap: 0.8em; }
+        #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 0.8em; }
         #OpEdSyncConfigPage .ops-action:disabled { opacity: 0.55; cursor: default; }
         #OpEdSyncConfigPage .ops-action { display: flex; align-items: flex-start; text-align: left; padding: 0.9em 1em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
         #OpEdSyncConfigPage .ops-action:focus { outline: 2px solid #00a4dc; }
@@ -154,7 +153,6 @@
             <div class="ops-section">
                 <div class="ops-section-title" role="heading" aria-level="3"><span class="material-icons bolt" aria-hidden="true"></span><span data-ops-t="actions"></span></div>
                 <div class="ops-actions">
-                    <button type="button" class="ops-action" id="opsActionRun"><span class="material-icons play_arrow" aria-hidden="true"></span><span><b data-ops-t="actRun"></b><small data-ops-t="actRunHelp"></small></span></button>
                     <button type="button" class="ops-action" id="opsActionRefresh"><span class="material-icons refresh" aria-hidden="true"></span><span><b data-ops-t="actRefresh"></b><small data-ops-t="actRefreshHelp"></small></span></button>
                     <button type="button" class="ops-action" id="opsActionCheck"><span class="material-icons wifi_tethering" aria-hidden="true"></span><span><b data-ops-t="actCheck"></b><small data-ops-t="actCheckHelp"></small></span></button>
                     <a class="ops-action" href="#/dashboard/logs"><span class="material-icons article" aria-hidden="true"></span><span><b data-ops-t="actLogs"></b><small data-ops-t="actLogsHelp"></small></span></a>
@@ -413,8 +411,6 @@
                     "releaseNotes": "Notes de version",
                     "state": "État",
                     "actions": "Actions",
-                    "actRun": "Lancer un passage",
-                    "actRunHelp": "Le plugin cherche et télécharge les génériques manquants.",
                     "actRefresh": "Recalculer les chiffres",
                     "actRefreshHelp": "Les chiffres sont recalculés tout de suite.",
                     "actCheck": "Vérifier AnimeThemes",
@@ -553,8 +549,6 @@
                     "releaseNotes": "Release notes",
                     "state": "Status",
                     "actions": "Actions",
-                    "actRun": "Start a run",
-                    "actRunHelp": "The plugin looks for and downloads missing themes.",
                     "actRefresh": "Recompute the figures",
                     "actRefreshHelp": "The figures are computed again right away.",
                     "actCheck": "Check AnimeThemes",
@@ -1025,7 +1019,6 @@
                 state.className = 'ops-pill ' + (running ? 'ops-pill-run' : (failed ? 'ops-pill-fail' : 'ops-pill-ok'));
                 $('#opsRunLabel').textContent = running ? t.running + ' · ' + progress + ' %' : t.runNow;
                 $('#opsRun').disabled = running;
-                $('#opsActionRun').disabled = running;
 
                 var schedule = nextTrigger(task.Triggers || [], task.LastExecutionResult);
                 if (running) {
@@ -1173,7 +1166,6 @@
             }
 
             $('#opsRun').addEventListener('click', startTask);
-            $('#opsActionRun').addEventListener('click', startTask);
 
             $('#opsActionRefresh').addEventListener('click', function () {
                 $('#opsCoverage').textContent = '…';

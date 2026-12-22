@@ -69,7 +69,6 @@ public abstract class BaseThemeSearchTask
             }
 
             var candidates = SelectCandidates(items, it => _downloader.ShouldUpdate(it, configuration), report, _logger);
-            report.Candidates = candidates.Count;
 
             // Look the anime up in chunks; report progress so the bar does not sit at 0 % meanwhile.
             var chunks = candidates.Chunk(ChunkSize).ToList();

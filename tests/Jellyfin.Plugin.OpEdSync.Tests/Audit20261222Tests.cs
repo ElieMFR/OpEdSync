@@ -181,6 +181,56 @@ public class Audit20261222Tests
         Assert.Equal(expected, series.Asked);
     }
 
+    // 11: the same action was offered twice; the button of the header stays.
+    [Fact]
+    public void ConfigurationPage_HasOneButtonToStartARun()
+    {
+        var html = ReadPage();
+
+        Assert.DoesNotContain("opsActionRun", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("actRun", html, StringComparison.Ordinal);
+        Assert.Contains("$('#opsRun').addEventListener('click', startTask);", html, StringComparison.Ordinal);
+        Assert.Contains(".ops-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));", html, StringComparison.Ordinal);
+    }
+
+    // 12: values nobody reads and a style rule no element carries.
+    [Fact]
+    public void WhatNobodyReads_IsGone()
+    {
+        var summary = JsonSerializer.Serialize(new RunReport().ToSummary(false));
+        foreach (var name in new[] { "Candidates", "Matched", "Removed" })
+        {
+            Assert.DoesNotContain("\"" + name + "\"", summary, StringComparison.Ordinal);
+        }
+
+        Assert.Null(typeof(Api.LastRunInfo).GetProperty("StartedUtc"));
+        Assert.Null(typeof(Api.MissingItem).GetProperty("Id"));
+        Assert.DoesNotContain(".ops-head {", ReadPage(), StringComparison.Ordinal);
+    }
+
+    // 12: a last-run.json written by an earlier version still reads.
+    [Fact]
+    public void AnOlderRunSummary_IsStillRead()
+    {
+        var options = (JsonSerializerOptions)typeof(RunSummaryStore)
+            .GetField("JsonOptions", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!
+            .GetValue(null)!;
+        const string Older = """
+            {
+              "StartedUtc": "2026-12-15T10:00:00Z", "EndedUtc": "2026-12-15T10:05:00Z", "Cancelled": false, "Crashed": true,
+              "Candidates": 12, "Matched": 9, "Added": 7, "Removed": 2, "Failed": 1,
+              "Reasons": { "00000000-0000-0000-0000-000000000001": "Filtered" }
+            }
+            """;
+
+        var summary = JsonSerializer.Deserialize<RunSummary>(Older, options)!;
+
+        Assert.True(summary.Crashed);
+        Assert.Equal(7, summary.Added);
+        Assert.Equal(1, summary.Failed);
+        Assert.Equal(MissingReason.Filtered, Assert.Single(summary.Reasons).Value);
+    }
+
     public enum MediaKind
     {
         Audio,

@@ -147,7 +147,7 @@ public sealed class StatsService
             reasons[reason.ToString()]++;
             if (missing.Count < MaxMissingListed)
             {
-                missing.Add(new MissingItem { Id = item.Id, Name = item.Name, Year = item.ProductionYear, Reason = reason.ToString() });
+                missing.Add(new MissingItem { Name = item.Name, Year = item.ProductionYear, Reason = reason.ToString() });
             }
         }
 
@@ -155,7 +155,6 @@ public sealed class StatsService
         response.Missing = missing.OrderBy(it => it.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
         response.LastRun = summary is null ? null : new LastRunInfo
         {
-            StartedUtc = summary.StartedUtc,
             EndedUtc = summary.EndedUtc,
             Cancelled = summary.Cancelled,
             Crashed = summary.Crashed,

@@ -8,11 +8,6 @@ namespace Jellyfin.Plugin.OpEdSync.Api;
 public sealed class LastRunInfo
 {
     /// <summary>
-    /// Gets or sets the start of the run.
-    /// </summary>
-    public DateTime StartedUtc { get; set; }
-
-    /// <summary>
     /// Gets or sets the end of the run.
     /// </summary>
     public DateTime EndedUtc { get; set; }

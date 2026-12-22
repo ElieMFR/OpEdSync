@@ -22,11 +22,6 @@ public sealed class RunReport
     public DateTime StartedUtc { get; } = DateTime.UtcNow;
 
     /// <summary>
-    /// Gets or sets how many items were candidates (without theme, or all with forced sync).
-    /// </summary>
-    public int Candidates { get; set; }
-
-    /// <summary>
     /// Gets or sets how many items were matched with an anime.
     /// </summary>
     public int Matched { get; set; }
@@ -97,10 +92,7 @@ public sealed class RunReport
         EndedUtc = DateTime.UtcNow,
         Cancelled = cancelled,
         Crashed = crashed,
-        Candidates = Candidates,
-        Matched = Matched,
         Added = Added,
-        Removed = Removed,
         Failed = Failed,
         Reasons = _reasons.ToDictionary(it => it.Key, it => it.Value),
     };
