@@ -120,6 +120,11 @@ public class SettingsPageTests
         Assert.Equal("[true,true]", output.Trim());
     }
 
+    // Scrolled to the top of the window, the list would sit behind Jellyfin's top bar.
+    [Fact]
+    public void TheList_KeepsClearOfTheTopBar()
+        => Assert.Contains("#opsMissingDetails > summary { scroll-margin-top: 6em; }", Audit20261222Tests.ReadPage(), StringComparison.Ordinal);
+
     // Every radio group of the form is read back when saving: a group nobody reads would be silently lost.
     [Fact]
     public void EveryChoiceAndSwitch_IsReadWhenSaving()
