@@ -1,7 +1,7 @@
 [
     {
         "category": "Metadata",
-        "description": "Télécharge automatiquement les génériques d'animes (openings et endings) depuis animethemes.moe. Les séries sont retrouvées grâce à leur identifiant AniDB, MyAnimeList ou AniList : installez au moins un plugin de métadonnées qui le fournit.\n\nAutomatically downloads anime openings and endings from animethemes.moe. Series are matched through their AniDB, MyAnimeList or AniList ID: install at least one metadata plugin that provides it.\n",
+        "description": "Télécharge automatiquement les génériques d'animes (openings et endings) depuis animethemes.moe. Les séries et les films sont retrouvés grâce à leur identifiant AniDB, MyAnimeList ou AniList : installez au moins un plugin de métadonnées qui le fournit.\n\nAutomatically downloads anime openings and endings from animethemes.moe. Series and movies are matched through their AniDB, MyAnimeList or AniList ID: install at least one metadata plugin that provides it.\n",
         "guid": "c99b0ba5-9cbf-4ee0-b45f-40873c6b5b0b",
         "name": "OpEdSync",
         "overview": "Génériques d'animes depuis AnimeThemes / Anime openings and endings from AnimeThemes",
