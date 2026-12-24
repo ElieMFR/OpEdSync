@@ -96,7 +96,7 @@ The settings are in folded sections: **Libraries**, **Music and video**, **Music
 | **Themes to download** | One (the best) | One, all, or none. |
 | **For a series, use** | Its latest season | Or the series itself, usually season 1. |
 | **Openings and endings** | Both | Or openings only, or endings only. |
-| **When an anime has several themes, choose** | The most recent | The highest number: OP12 before OP3. Dubbed versions and transitions come after, so an ending can be chosen; for video, themes with a spoiler too. Or the first in AnimeThemes order, at equal quality. This choice applies to both music and video. |
+| **When an anime has several themes, choose** | The most recent | The highest number: OP12 before OP3. Dubbed versions and themes with a transition come after, so an ending without one can beat an opening. For video, themes with a spoiler also come after. Or the first in AnimeThemes order, at equal quality. This choice applies to both music and video. |
 | **Episode sound in the theme** | A short transition at most | Or no mixing, or everything (the episode may play over the theme). |
 | **Volume** | 50 % | Baked into the file. A change applies on the next run. |
 | **Video** | Off | Animated background on the series or movie page. Takes a lot of disk space. Silent by default (0 % video volume): if **Theme videos** is ticked, it replaces the music. |
@@ -207,7 +207,7 @@ Les réglages sont rangés en sections repliées : **Bibliothèques**, **Musique
 | **Génériques à télécharger** | Un seul (le meilleur) | Un, tous, ou aucun. |
 | **Pour une série, utiliser** | Sa dernière saison | Ou la série elle-même, en général la saison 1. |
 | **Openings et endings** | Les deux | Ou openings seulement, ou endings seulement. |
-| **Quand un animé a plusieurs thèmes, choisir** | Le plus récent | Le plus haut numéro : OP12 avant OP3. Les doublages et les transitions passent après : un ending peut donc être choisi. Pour la vidéo, les thèmes avec spoiler passent après aussi. Ou le premier dans l'ordre d'AnimeThemes, à qualité égale. Ce choix vaut pour la musique et pour la vidéo. |
+| **Quand un animé a plusieurs thèmes, choisir** | Le plus récent | Le plus haut numéro : OP12 avant OP3. Les doublages et les génériques avec transition passent après : un ending sans transition peut donc l'emporter sur un opening. Pour la vidéo, les thèmes avec spoiler passent après aussi. Ou le premier dans l'ordre d'AnimeThemes, à qualité égale. Ce choix vaut pour la musique et pour la vidéo. |
 | **Son de l'épisode dans le générique** | Une courte transition au plus | Ou aucun mélange, ou tout (l'épisode peut passer par-dessus). |
 | **Volume** | 50 % | Appliqué dans le fichier. Un changement est pris en compte au passage suivant. |
 | **Vidéo** | Désactivée | Fond animé sur la page de la série ou du film. Prend beaucoup de place sur le disque. Muette par défaut (volume vidéo à 0 %) : si **Génériques** est cochée, elle remplace la musique. |

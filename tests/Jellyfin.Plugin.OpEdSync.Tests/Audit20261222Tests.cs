@@ -136,8 +136,8 @@ public class Audit20261222Tests
     [InlineData("Dubbed versions and transitions come after, so an ending can be chosen.")]
     [InlineData("\"Filtered\": \"Exclus par vos réglages (openings/endings, mélange, crédits)\"")]
     [InlineData("\"Filtered\": \"Excluded by your settings (openings/endings, mixing, credits)\"")]
-    [InlineData("ceux d'un type réglé sur « Aucun » sont supprimés.")]
-    [InlineData("those of a kind set to “None” are deleted.")]
+    [InlineData("Si Musique ou Vidéo est réglée sur « Aucun », ses fichiers ajoutés par le plugin sont supprimés.")]
+    [InlineData("If Music or Video is set to “None”, the plugin's files for it are deleted.")]
     public void ConfigurationPage_SaysIt(string text)
         => Assert.Contains(text, ReadPage(), StringComparison.Ordinal);
 
