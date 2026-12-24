@@ -155,11 +155,6 @@ public sealed class AnimeThemesApi
 
         outcome.Succeeded = true;
 
-        if (result.TruncatedResources > 0)
-        {
-            _logger.LogWarning("{Count} anime came with a truncated list of external links; some may not be matched to their ID", result.TruncatedResources);
-        }
-
         return [.. result.Anime];
     }
 

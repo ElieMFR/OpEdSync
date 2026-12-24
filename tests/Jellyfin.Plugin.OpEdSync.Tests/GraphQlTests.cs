@@ -17,7 +17,8 @@ using Xunit;
 namespace Jellyfin.Plugin.OpEdSync.Tests;
 
 // 2026-11-08: AnimeThemes retired its REST API (503) in favour of GraphQL. The fixture is a real answer of
-// rs.animethemes.moe/graphql to the plugin's own query, recorded the same day.
+// rs.animethemes.moe/graphql to the plugin's own query, recorded the same day. Its external links were moved to the
+// shape of resourcesV2 on 2026-12-24.
 public class GraphQlTests
 {
     private static string Fixture()
@@ -33,7 +34,7 @@ public class GraphQlTests
     }
 
     private static string One(string type = "OP", string overlap = "NONE", string? source = "BD", string audio = "{\"id\":1,\"filename\":\"A-OP1\",\"link\":\"https://a/A-OP1.ogg\",\"mimetype\":\"audio/ogg\",\"path\":\"p\"}")
-        => "{\"data\":{\"filterAnimeByExternalSite\":[{\"id\":1,\"slug\":\"a\",\"year\":2020,\"title\":{\"romaji\":\"A\"},\"resources\":{\"pageInfo\":{\"hasNextPage\":false},\"nodes\":[]},"
+        => "{\"data\":{\"filterAnimeByExternalSite\":[{\"id\":1,\"slug\":\"a\",\"year\":2020,\"title\":{\"romaji\":\"A\"},\"resourcesV2\":[],"
            + "\"themes\":[{\"id\":10,\"type\":\"" + type + "\",\"sequence\":1,\"slug\":\"OP1\",\"entries\":[{\"id\":100,\"version\":1,\"episodes\":\"1-3\",\"nsfw\":false,\"spoiler\":false,"
            + "\"videos\":{\"nodes\":[{\"id\":1000,\"basename\":\"A-OP1.webm\",\"filename\":\"A-OP1\",\"link\":\"https://v/A-OP1.webm\",\"nc\":true,\"overlap\":\"" + overlap + "\",\"source\":"
            + (source is null ? "null" : "\"" + source + "\"") + ",\"audio\":" + audio + "}]}}]}]}]}}";
@@ -44,7 +45,6 @@ public class GraphQlTests
         var result = Read(Fixture());
 
         Assert.Empty(result.Errors);
-        Assert.Equal(0, result.TruncatedResources);
         Assert.Equal([521, 1510, 1566], result.Anime.Select(it => it.Id));
 
         var bebop = result.Anime[0];
@@ -119,14 +119,13 @@ public class GraphQlTests
     public void OnlyTheSitesThePluginUnderstandsAreKept()
     {
         var json = "{\"data\":{\"filterAnimeByExternalSite\":[{\"id\":1,\"slug\":\"a\",\"year\":null,\"title\":{\"romaji\":\"A\"},"
-                   + "\"resources\":{\"pageInfo\":{\"hasNextPage\":true},\"nodes\":[{\"id\":1,\"externalId\":7,\"site\":\"ANIDB\"},{\"id\":2,\"externalId\":8,\"site\":\"MAL\"},"
-                   + "{\"id\":3,\"externalId\":null,\"site\":\"ANILIST\"},{\"id\":4,\"externalId\":9,\"site\":\"NETFLIX\"}]},\"themes\":[]}]}}";
+                   + "\"resourcesV2\":[{\"id\":1,\"externalId\":7,\"site\":\"ANIDB\"},{\"id\":2,\"externalId\":8,\"site\":\"MAL\"},"
+                   + "{\"id\":3,\"externalId\":null,\"site\":\"ANILIST\"},{\"id\":4,\"externalId\":9,\"site\":\"NETFLIX\"}],\"themes\":[]}]}}";
 
         var result = Read(json);
 
         Assert.Equal([Sites.ANIDB, Sites.MYANIMELIST], result.Anime[0].Resources.Select(it => it.Site));
         Assert.Null(result.Anime[0].Year);
-        Assert.Equal(1, result.TruncatedResources);
     }
 
     // GraphQL answers errors (too complex, too deep) with HTTP 200: they must come out as errors, not as "nothing found".
@@ -182,7 +181,7 @@ public class GraphQlTests
     {
         var words = AnimeThemesGraphQl.LookupQuery.Split([' ', '{', '}', '(', ')', ',', ':']);
 
-        foreach (var field in new[] { "filename", "link", "nc", "overlap", "source", "audio", "nsfw", "spoiler", "version", "sequence", "slug", "group", "year", "externalId", "hasNextPage" })
+        foreach (var field in new[] { "filename", "link", "nc", "overlap", "source", "audio", "nsfw", "spoiler", "version", "sequence", "slug", "group", "year", "externalId" })
         {
             Assert.Contains(field, words);
         }

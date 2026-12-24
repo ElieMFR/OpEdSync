@@ -24,7 +24,7 @@ public class Audit20261215Tests
     public async Task AnAnimeWithTwoIdsOfTheSameSite_IsFoundByEachOfThem()
     {
         const string Body = "{\"data\":{\"filterAnimeByExternalSite\":[{\"id\":1,\"slug\":\"ranma\",\"year\":1989,\"title\":{\"romaji\":\"Ranma\"},"
-            + "\"resources\":{\"pageInfo\":{\"hasNextPage\":false},\"nodes\":[{\"id\":1,\"externalId\":4576,\"site\":\"ANIDB\"},{\"id\":2,\"externalId\":193,\"site\":\"ANIDB\"}]},\"themes\":[]}]}}";
+            + "\"resourcesV2\":[{\"id\":1,\"externalId\":4576,\"site\":\"ANIDB\"},{\"id\":2,\"externalId\":193,\"site\":\"ANIDB\"}],\"themes\":[]}]}}";
         var api = new AnimeThemesApi(new Factory(Body), NullLogger<AnimeThemesDownloader>.Instance);
 
         var second = await api.FindByExternalId(Sites.ANIDB, [193], null, CancellationToken.None);

@@ -19,7 +19,7 @@ public static class AnimeThemesGraphQl
     /// </summary>
     public const string LookupQuery =
         "query($site: ResourceSite!, $id: [Int!]) { filterAnimeByExternalSite(site: $site, id: $id) { "
-        + "id slug year title { romaji } resources { pageInfo { hasNextPage } nodes { id externalId site } } "
+        + "id slug year title { romaji } resourcesV2 { id externalId site } "
         + "themes { id type sequence slug group { name } entries { id version nsfw spoiler "
         + "videos { nodes { id filename link nc overlap source audio { filename link } } } } } } }";
 
@@ -98,7 +98,6 @@ public static class AnimeThemesGraphQl
         }
 
         var found = new Collection<Anime>();
-        int truncated = 0;
         if (root.TryGetProperty("data", out var data)
             && data.ValueKind == JsonValueKind.Object
             && data.TryGetProperty("filterAnimeByExternalSite", out var list)
@@ -112,7 +111,7 @@ public static class AnimeThemesGraphQl
                     continue;
                 }
 
-                found.Add(ReadAnime(anime, ref truncated));
+                found.Add(ReadAnime(anime));
             }
         }
         else if (errors.Count == 0)
@@ -120,27 +119,20 @@ public static class AnimeThemesGraphQl
             throw new JsonException("AnimeThemes answered without data.");
         }
 
-        return new GraphQlResult(found, errors, truncated);
+        return new GraphQlResult(found, errors);
     }
 
-    private static Anime ReadAnime(JsonElement anime, ref int truncated)
+    private static Anime ReadAnime(JsonElement anime)
     {
+        // A plain list, without pages: every link of the anime is in it.
         var resources = new Collection<Resource>();
-        if (anime.TryGetProperty("resources", out var connection) && connection.ValueKind == JsonValueKind.Object)
+        foreach (var node in Items(anime, "resourcesV2"))
         {
-            if (connection.TryGetProperty("pageInfo", out var page) && Flag(page, "hasNextPage"))
+            var site = ToSite(Text(node, "site"));
+            var externalId = IntOrNull(node, "externalId");
+            if (site is not null && externalId is not null)
             {
-                truncated++;
-            }
-
-            foreach (var node in Items(connection, "nodes"))
-            {
-                var site = ToSite(Text(node, "site"));
-                var externalId = IntOrNull(node, "externalId");
-                if (site is not null && externalId is not null)
-                {
-                    resources.Add(new Resource(IntOrNull(node, "id") ?? 0, externalId.Value, site));
-                }
+                resources.Add(new Resource(IntOrNull(node, "id") ?? 0, externalId.Value, site));
             }
         }
 
