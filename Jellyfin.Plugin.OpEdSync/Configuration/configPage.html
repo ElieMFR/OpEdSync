@@ -107,6 +107,7 @@
         #OpEdSyncConfigPage .ops-lib-name { min-width: 0; word-wrap: break-word; overflow-wrap: anywhere; }
         #OpEdSyncConfigPage .ops-lib-name small { display: block; font-size: 0.8em; opacity: 0.65; }
         #OpEdSyncConfigPage .ops-savebar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 2; padding: 0.8em 0; background: linear-gradient(rgba(16, 16, 16, 0), rgba(16, 16, 16, 0.92) 35%); }
+        #OpEdSyncConfigPage #opsSave:disabled { opacity: 0.55; cursor: default; }
         @media (max-width: 1100px) {
             #OpEdSyncConfigPage .ops-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             #OpEdSyncConfigPage .ops-grid { grid-template-columns: minmax(0, 1fr); }
@@ -144,6 +145,7 @@
                 <span class="ops-tag" id="opsNextTag"><span data-ops-t="nextRun"></span> <span id="opsNextRun">…</span></span>
             </div>
             <p class="ops-danger" id="opsStatsError" role="alert" style="display: none;"></p>
+            <p class="ops-danger" id="opsSettingsError" role="alert" style="display: none;"></p>
 
             <form id="OpEdSyncConfigForm">
                 <details class="ops-acc" id="opsLibDetails">
@@ -333,7 +335,7 @@
                 </details>
 
                 <div class="ops-savebar">
-                    <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                    <button is="emby-button" type="submit" id="opsSave" class="raised button-submit block emby-button">
                         <span data-ops-t="save"></span>
                     </button>
                 </div>
@@ -430,7 +432,7 @@
                     "parallelism": "Téléchargements simultanés",
                     "parallelismHelp": "1 ménage le serveur d'AnimeThemes.",
                     "forceSync": "Suivre les nouveaux génériques",
-                    "forceSyncHelp": "Remplace les anciens thèmes du plugin. Passages plus longs. Vos fichiers ne sont pas touchés.",
+                    "forceSyncHelp": "Remplace les anciens thèmes du plugin ; ceux d'un type réglé sur « Aucun » sont supprimés. Passages plus longs. Vos fichiers ne sont pas touchés.",
                     "save": "Sauvegarder",
                     "added0": "aucun ajout",
                     "added1": "+1 thème",
@@ -493,6 +495,8 @@
                     "selectAll": "Tout cocher",
                     "selectNone": "Tout décocher",
                     "saveFailed": "Les réglages n’ont pas pu être enregistrés.",
+                    "settingsFailed": "Les réglages n'ont pas pu être chargés. Rechargez la page.",
+                    "saveFirst": "Sauvegardez d'abord : des changements ne sont pas enregistrés.",
                     "statsFailed": "Les chiffres n'ont pas pu être chargés. Rechargez la page.",
                     "runFailed": "Le passage n’a pas pu être lancé.",
                     "runMissing": "La tâche planifiée d’OpEdSync est introuvable.",
@@ -585,7 +589,7 @@
                     "parallelism": "Simultaneous downloads",
                     "parallelismHelp": "1 spares the AnimeThemes server.",
                     "forceSync": "Follow new themes",
-                    "forceSyncHelp": "Replaces the plugin's older themes. Runs take longer. Your own files are not touched.",
+                    "forceSyncHelp": "Replaces the plugin's older themes; those of a kind set to “None” are deleted. Runs take longer. Your own files are not touched.",
                     "save": "Save",
                     "added0": "nothing added",
                     "added1": "+1 theme",
@@ -648,6 +652,8 @@
                     "selectAll": "Tick all",
                     "selectNone": "Untick all",
                     "saveFailed": "The settings could not be saved.",
+                    "settingsFailed": "The settings could not be loaded. Reload the page.",
+                    "saveFirst": "Save first: some changes are not saved.",
                     "statsFailed": "The figures could not be loaded. Reload the page.",
                     "runFailed": "The run could not be started.",
                     "runMissing": "The OpEdSync scheduled task was not found.",
@@ -677,6 +683,9 @@
             var pollTimer = null;
             var statusTags = [];
             var runTags = [];
+            // What is saved, to tell what the user changed since: the values of the form and the libraries as shown.
+            var savedForm = '';
+            var shownLibraries = [];
 
             function $(selector) {
                 return page.querySelector(selector);
@@ -866,7 +875,43 @@
                 $('#opsCheckYear').checked = config.CheckYear !== false;
                 choose('opsParallelism', Math.min(4, Math.max(1, parseInt(config.DegreeOfParallelism, 10) || 1)));
                 $('#opsForceSync').checked = !!config.ForceSync;
+                savedForm = formState();
                 showSummaries();
+            }
+
+            function formState() {
+                var names = ['opsThemeSource', 'opsThemeTypes', 'opsThemeChoice', 'opsAudioFetch', 'opsAudioOverlap', 'opsVideoFetch', 'opsVideoOverlap', 'opsParallelism'];
+                return JSON.stringify(names.map(chosen).concat([
+                    String($('#opsAudioVolume').value), String($('#opsVideoVolume').value),
+                    $('#opsVideoCredits').checked, $('#opsCheckYear').checked, $('#opsForceSync').checked
+                ]));
+            }
+
+            // Whether the box of a library differs from what is saved for it.
+            function isChanged(box) {
+                var id = box.getAttribute('data-id');
+                for (var i = 0; i < shownLibraries.length; i++) {
+                    if (shownLibraries[i].Id === id) {
+                        return box.checked !== !!shownLibraries[i].Included;
+                    }
+                }
+
+                return false;
+            }
+
+            function hasUnsavedChanges() {
+                if (!config) {
+                    return false;
+                }
+
+                var boxes = page.querySelectorAll('#opsLibraries input[type=checkbox]');
+                for (var i = 0; i < boxes.length; i++) {
+                    if (isChanged(boxes[i])) {
+                        return true;
+                    }
+                }
+
+                return formState() !== savedForm;
             }
 
             function readForm() {
@@ -911,10 +956,12 @@
                 var ticked = {};
                 var current = page.querySelectorAll('#opsLibraries input[type=checkbox]');
                 for (var k = 0; k < current.length; k++) {
-                    if (current[k].checked !== current[k].defaultChecked) {
+                    if (isChanged(current[k])) {
                         ticked[current[k].getAttribute('data-id')] = current[k].checked;
                     }
                 }
+
+                shownLibraries = libraries;
 
                 var html = '';
                 for (var i = 0; i < libraries.length; i++) {
@@ -923,7 +970,7 @@
                     html += '<label class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
                         + '<input type="checkbox" class="ops-toggle" data-id="' + escapeHtml(library.Id) + '" data-title="' + escapeHtml(library.Name) + '"' + (checked ? ' checked' : '') + '/>'
                         + '<span class="ops-lib-card">' + icon('folder', '') + '<span class="ops-lib-name">' + escapeHtml(library.Name)
-                        + '<small>' + escapeHtml(format(library.ItemCount === 1 ? t.itemsCountOne : t.itemsCount, number(library.ItemCount)) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
+                        + '<small>' + escapeHtml((library.ItemCount === null ? '—' : format(library.ItemCount === 1 ? t.itemsCountOne : t.itemsCount, number(library.ItemCount))) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
                 }
 
                 $('#opsLibraries').innerHTML = html;
@@ -1129,11 +1176,12 @@
                 for (var i = 0; i < triggers.length; i++) {
                     var trigger = triggers[i];
                     var next = null;
+                    var frequency = null;
                     if (trigger.Type === 'IntervalTrigger' && trigger.IntervalTicks) {
                         var interval = trigger.IntervalTicks / 10000;
                         var from = last && last.EndTimeUtc ? new Date(last.EndTimeUtc).getTime() : now.getTime();
                         next = new Date(Math.max(from + interval, now.getTime()));
-                        label = format(t.every, duration(interval));
+                        frequency = format(t.every, duration(interval));
                     } else if (trigger.Type === 'DailyTrigger' || trigger.Type === 'WeeklyTrigger') {
                         var minutes = Math.round((trigger.TimeOfDayTicks || 0) / 600000000);
                         next = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(minutes / 60), minutes % 60);
@@ -1149,13 +1197,14 @@
                             next.setDate(next.getDate() + 1);
                         }
 
-                        label = trigger.Type === 'DailyTrigger' ? t.daily : t.weekly;
+                        frequency = trigger.Type === 'DailyTrigger' ? t.daily : t.weekly;
                     } else if (trigger.Type === 'StartupTrigger') {
                         startup = true;
                     }
 
                     if (next && (!best || next < best)) {
                         best = next;
+                        label = frequency;
                     }
                 }
 
@@ -1210,15 +1259,28 @@
                 });
             }
 
-            // The figures could not be read: show dashes instead of the placeholder, and say so.
+            // The figures could not be read: none of the former ones stays next to the dashes, and the page says so.
+            // The libraries already shown keep their ticks, without their counts.
             function showStatsFailed() {
                 $('#opsCoverage').textContent = '—';
+                $('#opsCoverageBar').style.width = '0%';
                 $('#opsCoverageSub').textContent = '';
                 $('#opsMissing').textContent = '—';
+                $('#opsMissing').disabled = true;
+                $('#opsMissingList').innerHTML = '';
+                $('#opsMissingDetails').style.display = 'none';
                 $('#opsLastAdded').textContent = '—';
                 $('#opsLastRunSub').textContent = '';
+                $('#opsReasonsTitle').textContent = '';
                 $('#opsReasons').innerHTML = '';
-                if (!page.querySelectorAll('#opsLibraries input[type=checkbox]').length) {
+                runTags = [];
+                showSummaries();
+                if (page.querySelectorAll('#opsLibraries input[type=checkbox]').length) {
+                    renderLibraries(shownLibraries.map(function (library) {
+                        return { Id: library.Id, Name: library.Name, Included: library.Included, CollectionType: library.CollectionType, ItemCount: null };
+                    }));
+                } else {
+                    $('#opsLibraries').innerHTML = '<p class="ops-muted">—</p>';
                     $('#opsLibSummary').innerHTML = tag('—');
                 }
 
@@ -1266,6 +1328,8 @@
                 // A page shown again starts from the server: the ticks left unsaved are dropped.
                 $('#opsLibraries').innerHTML = '<p class="ops-muted">…</p>';
                 $('#opsLibCount').textContent = '';
+                shownLibraries = [];
+                $('#opsSettingsError').style.display = 'none';
                 loadStatus(false);
                 Dashboard.showLoadingMsg();
 
@@ -1273,8 +1337,14 @@
                 ApiClient.getPluginConfiguration(pluginId).then(function (result) {
                     config = result;
                     writeForm();
+                    $('#opsSave').disabled = false;
                 }).catch(function (e) {
                     console.error('OpEdSync: settings failed to load', e);
+                    // Nothing to save over: what the form shows is not what the server holds.
+                    config = null;
+                    $('#opsSave').disabled = true;
+                    $('#opsSettingsError').textContent = t.settingsFailed;
+                    $('#opsSettingsError').style.display = '';
                 }).then(function () {
                     Dashboard.hideLoadingMsg();
                 });
@@ -1321,6 +1391,12 @@
                     return;
                 }
 
+                // The task reads the saved settings.
+                if (hasUnsavedChanges()) {
+                    Dashboard.alert({ message: t.saveFirst });
+                    return;
+                }
+
                 ApiClient.startScheduledTask(task.Id).then(function () {
                     task.State = 'Running';
                     task.CurrentProgressPercentage = 0;
@@ -1355,6 +1431,12 @@
             });
 
             $('#opsLibFilter').addEventListener('input', applyLibraryFilter);
+            // Enter in the filter would submit the form, and save it.
+            $('#opsLibFilter').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                }
+            });
             $('#opsLibAll').addEventListener('click', function () { tickLibraries(true); });
             $('#opsLibNone').addEventListener('click', function () { tickLibraries(false); });
 
@@ -1367,7 +1449,17 @@
 
                 Dashboard.showLoadingMsg();
                 readForm();
+                var sentForm = formState();
+                var sentLibraries = config.LibraryIds;
+                var hasBoxes = page.querySelectorAll('#opsLibraries input[type=checkbox]').length > 0;
                 ApiClient.updatePluginConfiguration(pluginId, config).then(function (result) {
+                    savedForm = sentForm;
+                    if (hasBoxes) {
+                        shownLibraries.forEach(function (library) {
+                            library.Included = sentLibraries.indexOf(library.Id) !== -1;
+                        });
+                    }
+
                     Dashboard.processPluginConfigurationUpdateResult(result);
                     return loadStats(true).catch(function (e) {
                         console.error('OpEdSync: figures failed to load', e);

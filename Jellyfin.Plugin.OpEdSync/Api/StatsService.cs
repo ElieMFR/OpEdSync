@@ -29,6 +29,7 @@ public sealed class StatsService
     private readonly object _lock = new();
     private readonly object _computeLock = new();
     private StatsResponse? _cached;
+    private int _invalidations;
     private bool _subscribed;
 
     /// <summary>
@@ -54,6 +55,7 @@ public sealed class StatsService
         lock (_lock)
         {
             _cached = null;
+            _invalidations++;
         }
     }
 
@@ -66,23 +68,35 @@ public sealed class StatsService
     {
         SubscribeToConfigurationChanges();
 
+        return GetOrCompute(refresh, Compute);
+    }
+
+    internal StatsResponse GetOrCompute(bool refresh, Func<StatsResponse> compute)
+    {
         var asked = DateTime.UtcNow;
 
         // One computation at a time: a second page view waits for the first one and reuses its figures.
         lock (_computeLock)
         {
+            int invalidations;
             lock (_lock)
             {
                 if (_cached is not null && (refresh ? _cached.ComputedUtc >= asked : DateTime.UtcNow - _cached.ComputedUtc < CacheDuration))
                 {
                     return _cached;
                 }
+
+                invalidations = _invalidations;
             }
 
-            var computed = Compute();
+            var computed = compute();
             lock (_lock)
             {
-                _cached = computed;
+                // Dropped while being computed: these figures may predate the change, the next request computes again.
+                if (invalidations == _invalidations)
+                {
+                    _cached = computed;
+                }
             }
 
             return computed;

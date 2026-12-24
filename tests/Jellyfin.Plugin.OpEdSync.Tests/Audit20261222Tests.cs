@@ -136,6 +136,8 @@ public class Audit20261222Tests
     [InlineData("Dubbed versions and transitions come after, so an ending can be chosen.")]
     [InlineData("\"Filtered\": \"Exclus par vos réglages (openings/endings, mélange, crédits)\"")]
     [InlineData("\"Filtered\": \"Excluded by your settings (openings/endings, mixing, credits)\"")]
+    [InlineData("ceux d'un type réglé sur « Aucun » sont supprimés.")]
+    [InlineData("those of a kind set to “None” are deleted.")]
     public void ConfigurationPage_SaysIt(string text)
         => Assert.Contains(text, ReadPage(), StringComparison.Ordinal);
 
@@ -272,6 +274,14 @@ public class Audit20261222Tests
             let saved = null;
             let server = {};
             let statusFails = false;
+            let statsFails = false;
+            let settingsFail = false;
+            let figures = {};
+            let tasks = [];
+            const alerts = [];
+            const started = [];
+            globalThis.setInterval = function () { return 1; };
+            globalThis.clearInterval = function () {};
             function make() {
                 let html = '';
                 const classes = {};
@@ -310,17 +320,19 @@ public class Audit20261222Tests
                 createElement: function () { return { set textContent(v) { this.t = v; }, get innerHTML() { return this.t; } }; }
             };
             globalThis.localStorage = { getItem: function () { return null; }, setItem: function () {} };
-            globalThis.Dashboard = { showLoadingMsg: function () {}, hideLoadingMsg: function () {}, alert: function () {}, processPluginConfigurationUpdateResult: function () {} };
+            globalThis.Dashboard = { showLoadingMsg: function () {}, hideLoadingMsg: function () {}, alert: function (options) { alerts.push(options.message); }, processPluginConfigurationUpdateResult: function () {} };
             console.error = function () {};
             globalThis.ApiClient = {
                 getUrl: function (path) { return path; },
                 getJSON: function (url) {
                     if (url === 'OpEdSync/Status') { return statusFails ? Promise.reject(new Error('down')) : Promise.resolve({}); }
-                    return Promise.resolve({ Libraries: Object.keys(server).map(function (id) { return { Id: id, Name: id, Included: server[id] }; }) });
+                    if (statsFails) { return Promise.reject(new Error('down')); }
+                    return Promise.resolve(Object.assign({ Libraries: Object.keys(server).map(function (id) { return { Id: id, Name: id, Included: server[id], ItemCount: 7 }; }) }, figures));
                 },
-                getPluginConfiguration: function () { return Promise.resolve(JSON.parse(JSON.stringify(settings))); },
+                getPluginConfiguration: function () { return settingsFail ? Promise.reject(new Error('down')) : Promise.resolve(JSON.parse(JSON.stringify(settings))); },
                 updatePluginConfiguration: function (id, value) { saved = value; return Promise.resolve({}); },
-                getScheduledTasks: function () { return Promise.resolve([]); }
+                getScheduledTasks: function () { return Promise.resolve(tasks); },
+                startScheduledTask: function (id) { started.push(id); return Promise.resolve({}); }
             };
             function settle() { return new Promise(function (resolve) { setTimeout(resolve, 0); }); }
             async function show() { page.handlers.pageshow(); await settle(); }
