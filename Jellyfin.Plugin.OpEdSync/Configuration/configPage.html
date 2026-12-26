@@ -88,11 +88,29 @@
         #OpEdSyncConfigPage .ops-good { color: #66bb6a; }
         #OpEdSyncConfigPage .ops-warn { color: #ffb74d; }
         #OpEdSyncConfigPage .ops-bad { color: #e57373; }
+        /* The light themes of Jellyfin. */
+        [data-theme="light"] #OpEdSyncConfigPage .ops-danger { color: #b71c1c; }
+        [data-theme="appletv"] #OpEdSyncConfigPage .ops-danger { color: #b71c1c; }
+        [data-theme="light"] #OpEdSyncConfigPage .ops-bad { color: #b71c1c; }
+        [data-theme="appletv"] #OpEdSyncConfigPage .ops-bad { color: #b71c1c; }
+        [data-theme="light"] #OpEdSyncConfigPage .ops-warn { color: #8a4b00; }
+        [data-theme="appletv"] #OpEdSyncConfigPage .ops-warn { color: #8a4b00; }
+        [data-theme="light"] #OpEdSyncConfigPage .ops-good { color: #1b5e20; }
+        [data-theme="appletv"] #OpEdSyncConfigPage .ops-good { color: #1b5e20; }
         #OpEdSyncConfigPage .ops-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-gap: 0.8em; margin-top: 0.8em; }
         #OpEdSyncConfigPage .ops-action:disabled { opacity: 0.55; cursor: default; }
         #OpEdSyncConfigPage .ops-action { display: flex; align-items: flex-start; text-align: left; padding: 0.7em 0.8em; border-radius: 0.5em; background: rgba(128, 128, 128, 0.12); border: 1px solid transparent; color: inherit; font: inherit; font-size: 0.9em; cursor: pointer; text-decoration: none; }
         #OpEdSyncConfigPage .ops-action:focus { outline: 2px solid #00a4dc; }
         #OpEdSyncConfigPage .ops-action .material-icons { color: #00a4dc; margin-right: 0.6em; }
+        /* A click or a tap leaves no frame; the keyboard and the remote keep it (an engine without :focus-visible drops the whole rule). */
+        #OpEdSyncConfigPage details > summary:focus:not(:focus-visible),
+        #OpEdSyncConfigPage .ops-seg input:focus:not(:focus-visible) + span,
+        #OpEdSyncConfigPage input.ops-toggle:focus:not(:focus-visible),
+        #OpEdSyncConfigPage .ops-version:focus:not(:focus-visible),
+        #OpEdSyncConfigPage .ops-link-button:focus:not(:focus-visible),
+        #OpEdSyncConfigPage .ops-action:focus:not(:focus-visible) { outline: none; }
+        /* The list the count at the top leads to stays marked, even after a click. */
+        #OpEdSyncConfigPage #opsMissingDetails > summary.ops-target:focus { outline: 2px solid #00a4dc; outline-offset: 2px; }
         #OpEdSyncConfigPage .ops-action b { display: block; font-weight: 600; }
         #OpEdSyncConfigPage .ops-action small { display: block; opacity: 0.7; margin-top: 0.2em; }
         #OpEdSyncConfigPage .ops-lib-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin: 0.4em 0; }
@@ -106,7 +124,7 @@
         #OpEdSyncConfigPage .ops-lib-card .material-icons { color: #00a4dc; margin-right: 0.6em; }
         #OpEdSyncConfigPage .ops-lib-name { min-width: 0; word-wrap: break-word; overflow-wrap: anywhere; }
         #OpEdSyncConfigPage .ops-lib-name small { display: block; font-size: 0.8em; opacity: 0.65; }
-        #OpEdSyncConfigPage .ops-savebar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 2; padding: 0.8em 0; background: linear-gradient(rgba(16, 16, 16, 0), rgba(16, 16, 16, 0.92) 35%); }
+        #OpEdSyncConfigPage .ops-savebar { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 2; padding: 0.8em 0; background: linear-gradient(transparent, var(--jf-palette-background-default, #101010) 35%); }
         #OpEdSyncConfigPage #opsSave:disabled { opacity: 0.55; cursor: default; }
         @media (max-width: 1100px) {
             #OpEdSyncConfigPage .ops-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -115,6 +133,8 @@
         @media (max-width: 560px) {
             #OpEdSyncConfigPage .ops-actions { grid-template-columns: minmax(0, 1fr); }
             #OpEdSyncConfigPage .ops-lib-list { grid-template-columns: minmax(0, 1fr); }
+            #OpEdSyncConfigPage .ops-lib-tools > span { display: flex; flex-wrap: wrap; align-items: center; }
+            #OpEdSyncConfigPage .ops-lib-count { flex: 1 0 100%; margin: 0 0 0.4em; }
             #OpEdSyncConfigPage .ops-acc > summary { flex-wrap: wrap; }
             #OpEdSyncConfigPage .ops-acc > summary .ops-section-title { flex: 1; width: auto; min-width: 0; }
             #OpEdSyncConfigPage .ops-val { flex: 1 0 100%; margin: 0.4em 0 0; }
@@ -197,6 +217,7 @@
                                 </div>
                             </div>
                             <div class="fieldDescription ops-wide" data-ops-t="themeChoiceHelp"></div>
+                            <div class="fieldDescription ops-wide" data-ops-t="keepHelp"></div>
                         </div>
                     </div>
                 </details>
@@ -311,6 +332,7 @@
                                 <div id="opsReasons"><p class="ops-muted">…</p></div>
                                 <details id="opsMissingDetails" style="display: none;">
                                     <summary><span class="material-icons chevron_right ops-chevron" aria-hidden="true"></span><span data-ops-t="showList"></span></summary>
+                                    <p class="ops-figure ops-muted" data-ops-t="reasonsAge"></p>
                                     <ul class="ops-missing" id="opsMissingList"></ul>
                                 </details>
                                 <p class="ops-figure" id="opsCoverageSub"></p>
@@ -352,9 +374,6 @@
             var taskKey = 'opedsync.search';
             var page = document.querySelector('#OpEdSyncConfigPage');
 
-            // French typography: a non-breaking space before ":" so it never starts a line.
-            var NB = ' ';
-
             var texts = {
                 "fr": {
                     "runNow": "Lancer maintenant",
@@ -364,6 +383,7 @@
                     "nothingToCount": "rien à compter",
                     "itemsCount": "{0} titres",
                     "itemsCountOne": "1 titre",
+                    "libraryTypes": { "movies": "Films", "tvshows": "Séries", "music": "Musique", "musicvideos": "Clips musicaux", "trailers": "Bandes-annonces", "homevideos": "Vidéos et photos personnelles", "boxsets": "Collections", "books": "Livres", "photos": "Photos", "livetv": "TV en direct", "playlists": "Listes de lecture", "folders": "Dossiers" },
                     "libTodo": "À faire\u00a0: aucune cochée",
                     "libMore": "+{0}",
                     "sumLatestSeason": "Dernière saison",
@@ -386,7 +406,6 @@
                     "ready": "Prêt",
                     "lastFailed": "Dernier passage en échec",
                     "coverage": "Couverture",
-                    "withoutTheme": "Sans thème",
                     "lastRun": "Dernier passage",
                     "nextRun": "Prochain passage",
                     "coverageSub": "{0} médias sur {1} ont un thème.",
@@ -396,6 +415,7 @@
                     "reasonsTitleOne": "Pourquoi 1 série ou film n'a pas de thème",
                     "reasonsTitleNone": "Tous les médias ont un thème",
                     "showList": "Voir la liste",
+                    "reasonsAge": "Ces raisons datent du dernier passage, sauf l'identifiant manquant et le dossier partagé, vérifiés à chaque calcul des chiffres.",
                     "libraries": "Bibliothèques",
                     "librariesHelp": "Cochez seulement vos bibliothèques d'animés, puis sauvegardez.",
                     "music": "Musique",
@@ -415,6 +435,7 @@
                     "choiceLatest": "Le plus récent",
                     "choiceFirst": "Le premier",
                     "themeChoiceHelp": "Le plus récent : le plus haut numéro (OP12 avant OP3). Les doublages et les transitions passent après : un ending peut donc être choisi. Le premier : l'ordre d'AnimeThemes.",
+                    "keepHelp": "Un média qui a déjà un générique le garde, sauf si «\u00a0Suivre les nouveaux génériques\u00a0» est coché. Un changement de volume s'applique quand même : le générique ajouté par le plugin est alors remplacé selon les réglages actuels.",
                     "overlap": "Son de l'épisode dans le générique",
                     "overlapTransitions": "Une courte transition au plus",
                     "overlapStrict": "Aucun mélange",
@@ -521,6 +542,7 @@
                     "nothingToCount": "nothing to count",
                     "itemsCount": "{0} items",
                     "itemsCountOne": "1 item",
+                    "libraryTypes": { "movies": "Movies", "tvshows": "Shows", "music": "Music", "musicvideos": "Music videos", "trailers": "Trailers", "homevideos": "Home videos and photos", "boxsets": "Collections", "books": "Books", "photos": "Photos", "livetv": "Live TV", "playlists": "Playlists", "folders": "Folders" },
                     "libTodo": "To do: none ticked",
                     "libMore": "+{0}",
                     "sumLatestSeason": "Latest season",
@@ -543,7 +565,6 @@
                     "ready": "Ready",
                     "lastFailed": "Last run failed",
                     "coverage": "Coverage",
-                    "withoutTheme": "Without theme",
                     "lastRun": "Last run",
                     "nextRun": "Next run",
                     "coverageSub": "{0} of {1} items have a theme.",
@@ -553,6 +574,7 @@
                     "reasonsTitleOne": "Why 1 series or movie has no theme",
                     "reasonsTitleNone": "Every item has a theme",
                     "showList": "Show the list",
+                    "reasonsAge": "These reasons date from the last run, except the missing ID and the shared folder, which are checked each time the figures are computed.",
                     "libraries": "Libraries",
                     "librariesHelp": "Only tick your anime libraries, then save.",
                     "music": "Music",
@@ -572,6 +594,7 @@
                     "choiceLatest": "The most recent",
                     "choiceFirst": "The first",
                     "themeChoiceHelp": "The most recent: the highest number (OP12 before OP3). Dubbed versions and transitions come after, so an ending can be chosen. The first: the AnimeThemes order.",
+                    "keepHelp": "An item that already has a theme keeps it, unless “Follow new themes” is ticked. A volume change still applies: the theme the plugin added is then replaced, following the current settings.",
                     "overlap": "Episode sound in the theme",
                     "overlapTransitions": "A short transition at most",
                     "overlapStrict": "No mixing",
@@ -967,10 +990,11 @@
                 for (var i = 0; i < libraries.length; i++) {
                     var library = libraries[i];
                     var checked = ticked.hasOwnProperty(library.Id) ? ticked[library.Id] : library.Included;
+                    var type = t.libraryTypes.hasOwnProperty(library.CollectionType) ? t.libraryTypes[library.CollectionType] : '';
                     html += '<label class="ops-lib-row" data-name="' + escapeHtml(String(library.Name).toLowerCase()) + '">'
                         + '<input type="checkbox" class="ops-toggle" data-id="' + escapeHtml(library.Id) + '" data-title="' + escapeHtml(library.Name) + '"' + (checked ? ' checked' : '') + '/>'
                         + '<span class="ops-lib-card">' + icon('folder', '') + '<span class="ops-lib-name">' + escapeHtml(library.Name)
-                        + '<small>' + escapeHtml((library.ItemCount === null ? '—' : format(library.ItemCount === 1 ? t.itemsCountOne : t.itemsCount, number(library.ItemCount))) + (library.CollectionType ? ' · ' + library.CollectionType : '')) + '</small></span></span></label>';
+                        + '<small>' + escapeHtml((library.ItemCount === null ? '—' : format(library.ItemCount === 1 ? t.itemsCountOne : t.itemsCount, number(library.ItemCount))) + (type ? ' · ' + type : '')) + '</small></span></span></label>';
                 }
 
                 $('#opsLibraries').innerHTML = html;
@@ -1415,6 +1439,8 @@
                 $('#opsMissingDetails').open = true;
                 var summary = $('#opsMissingDetails').querySelector('summary');
                 if (summary.focus) {
+                    summary.classList.toggle('ops-target', true);
+                    summary.onblur = function () { summary.classList.toggle('ops-target', false); };
                     summary.focus();
                     summary.scrollIntoView({ block: 'start' });
                 }

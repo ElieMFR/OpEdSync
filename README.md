@@ -104,6 +104,8 @@ The settings are in folded sections: **Libraries**, **Music and video**, **Music
 | **Simultaneous downloads** | 1 | Up to 4. 1 spares the AnimeThemes server. |
 | **Follow new themes** | Off | Downloads new themes and removes the plugin's themes that no longer match the settings. |
 
+An item that already has a theme keeps it, unless **Follow new themes** is on. A volume change still applies: the theme the plugin added is then replaced, following the current settings.
+
 The scheduled task **Search for anime themes** runs every 12 hours.
 
 ## ❓ Troubleshooting
@@ -215,6 +217,8 @@ Les réglages sont rangés en sections repliées : **Bibliothèques**, **Musique
 | **Vérifier l'année de sortie** | Activé | Écarte les résultats dont l'année de sortie est éloignée de celle du média de plus d'un an. Avec « Sa dernière saison », une saison qui a son propre identifiant n'est pas vérifiée. |
 | **Téléchargements simultanés** | 1 | Jusqu'à 4. 1 ménage le serveur d'AnimeThemes. |
 | **Suivre les nouveaux génériques** | Désactivé | Télécharge les nouveaux thèmes et supprime ceux du plugin qui ne correspondent plus aux réglages. |
+
+Un média qui a déjà un générique le garde, sauf si **Suivre les nouveaux génériques** est activé. Un changement de volume s'applique quand même : le générique ajouté par le plugin est alors remplacé selon les réglages actuels.
 
 La tâche planifiée **Rechercher les thèmes d'anime** tourne toutes les 12 heures.
 

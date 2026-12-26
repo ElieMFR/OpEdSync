@@ -211,7 +211,9 @@ public class ThemeSelectionTests
         Assert.Equal(["ED1", "OP1"], Slugs(_ => { }));
         Assert.Equal(["OP1"], Slugs(s => s.IgnoreEDs = true));
         Assert.Equal(["ED1"], Slugs(s => s.IgnoreOPs = true));
-        Assert.Equal(["ED1"], Slugs(s => s.IgnoreThemesWithCredits = true));
+        // Credits are on screen: the rule only counts for a video (the page only offers it there).
+        Assert.Equal(["ED1", "OP1"], Slugs(s => s.IgnoreThemesWithCredits = true));
+        Assert.Equal(["ED1", "OP3"], Slugs(s => s.IgnoreThemesWithCredits = true, MediaType.Video));
         Assert.Equal(["ED1", "OP1", "OP2"], Slugs(s => s.IgnoreOverlapping = false));
         Assert.Equal(["ED1", "OP1", "OP3"], Slugs(_ => { }, MediaType.Video));
     }

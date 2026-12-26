@@ -40,12 +40,14 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
             .AddHttpMessageHandler<PollyResilienceHandler>();
 
         // Same address, no retries: a status check must answer within seconds.
-        serviceCollection.AddHttpClient(StatusService.CheckClientName, c =>
-        {
-            c.BaseAddress = PluginConfiguration.ResolveAnimeThemesBaseUrl(Plugin.Instance?.Configuration.AnimeThemesBaseUrl);
-            c.DefaultRequestHeaders.UserAgent.Add(productHeader);
-            c.Timeout = TimeSpan.FromSeconds(8);
-        });
+        serviceCollection
+            .AddHttpClient(StatusService.CheckClientName, c =>
+            {
+                c.BaseAddress = PluginConfiguration.ResolveAnimeThemesBaseUrl(Plugin.Instance?.Configuration.AnimeThemesBaseUrl);
+                c.DefaultRequestHeaders.UserAgent.Add(productHeader);
+                c.Timeout = TimeSpan.FromSeconds(8);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false });
     }
 
     /// <summary>

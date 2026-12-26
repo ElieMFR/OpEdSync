@@ -266,6 +266,19 @@ public class AnimeThemesDownloader
     {
         var settings = type == MediaType.Audio ? configuration.AudioSettings : configuration.VideoSettings;
 
+        // "One per title" adds nothing to a type that had a theme before this run, the user's own or the plugin's: a
+        // media is also processed again for the other type. Only forced sync, or a plugin file at another volume,
+        // calls for a new file.
+        if (!forceSync && settings.FetchType == FetchType.Single)
+        {
+            var files = ListThemeFiles(item, type);
+            var known = type == MediaType.Audio ? item.GetThemeSongs() : item.GetThemeVideos();
+            if ((files.Length > 0 || known.Count > 0) && !ThemeFileRules.HasOutdatedVolume(files, settings.Volume))
+            {
+                return false;
+            }
+        }
+
         var distinctThemes = GetUsableThemes(type, anime, settings).DistinctBy(it => it.Theme.Id);
 
         // Pick themes according to fetch type

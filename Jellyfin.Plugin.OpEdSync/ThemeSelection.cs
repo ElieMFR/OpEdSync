@@ -33,7 +33,8 @@ internal static partial class ThemeSelection
             .Where(it => !settings.IgnoreOverlapping
                          || it.Video.Overlap == OverlapType.None
                          || (settings.AllowTransitions && it.Video.Overlap == OverlapType.Transition))
-            .Where(it => !settings.IgnoreThemesWithCredits || it.Video.Creditless)
+            // Credits are on screen: they do not matter for a music theme, and the page only offers the rule for a video.
+            .Where(it => type != MediaType.Video || !settings.IgnoreThemesWithCredits || it.Video.Creditless)
             .Where(it => it.Theme.Type != ThemeType.Other)
             .Where(it => !settings.IgnoreEDs || it.Theme.Type != ThemeType.ED)
             .Where(it => !settings.IgnoreOPs || it.Theme.Type != ThemeType.OP)

@@ -189,6 +189,92 @@ public sealed class DownloadAndRemovalTests : IDisposable
         Assert.Equal(["Show-OP1__50.mp3", "Show-OP2__30.mp3"], Music());
     }
 
+    // "One per title" and a media processed again for its missing video: the music it already had, the user's own
+    // or one of the plugin, gets no second one next to it.
+    [Theory]
+    [InlineData("theme.mp3")]
+    [InlineData("Show-OP9__50.mp3")]
+    public async Task OnePerTitle_AddsNothingToATypeThatHasATheme(string existing)
+    {
+        Existing(existing);
+
+        var report = await HandleBoth(FetchType.Single);
+
+        Assert.Equal([existing], Music());
+        Assert.Equal(["Show-OP1__0.webm"], Videos());
+        Assert.Equal((1, 0, 0), Counts(report));
+    }
+
+    [Theory]
+    [InlineData("backdrop.webm")]
+    [InlineData("Show-OP9__0.webm")]
+    public async Task OnePerTitle_AddsNoSecondVideo(string existing)
+    {
+        var directory = Directory.CreateDirectory(Path.Combine(_root, "backdrops")).FullName;
+        await File.WriteAllTextAsync(Path.Combine(directory, existing), "old");
+
+        await HandleBoth(FetchType.Single);
+
+        Assert.Equal([existing], Videos());
+        Assert.Equal(["Show-OP1__50.mp3"], Music());
+    }
+
+    // A theme.mp3 beside the media is in no theme folder: only Jellyfin knows it is a theme song.
+    [Fact]
+    public async Task OnePerTitle_AddsNothingNextToAThemeKnownToJellyfinAlone()
+    {
+        var library = DispatchProxy.Create<ILibraryManager, OwnThemeSong>();
+        BaseItem.LibraryManager = library;
+        Assert.Single(_item.GetThemeSongs());
+
+        await HandleBoth(FetchType.Single);
+
+        Assert.Empty(Music());
+        Assert.Equal(["Show-OP1__0.webm"], Videos());
+    }
+
+    // The volume changed: the plugin's file is replaced, even when the theme now chosen is another one.
+    [Fact]
+    public async Task OnePerTitle_StillReplacesAThemeAtAnotherVolume()
+    {
+        Existing("Show-OP9__30.mp3", "theme.mp3");
+
+        await Handle(Downloader(Ffmpeg()), FetchType.Single, forceSync: false);
+
+        Assert.Equal(["Show-OP1__50.mp3", "theme.mp3"], Music());
+    }
+
+    [Fact]
+    public async Task AllThemes_StillCompleteWhatIsThere()
+    {
+        Existing("Show-OP9__50.mp3");
+
+        await Handle(Downloader(Ffmpeg()), FetchType.All, forceSync: false);
+
+        Assert.Equal(["Show-OP1__50.mp3", "Show-OP9__50.mp3"], Music());
+    }
+
+    private async Task<RunReport> HandleBoth(FetchType fetchType)
+    {
+        var configuration = new PluginConfiguration();
+        configuration.AudioSettings.FetchType = fetchType;
+        configuration.AudioSettings.Volume = 0.5;
+        configuration.VideoSettings.FetchType = fetchType;
+        configuration.VideoSettings.Volume = 0;
+        var report = new RunReport();
+
+        await Downloader(Ffmpeg()).HandleAsync(_item, new Anime(1, "Show", "show", 2020, [], [Theme(1)]), configuration, report, CancellationToken.None);
+        return report;
+    }
+
+    private string[] Videos()
+    {
+        var directory = Path.Combine(_root, "backdrops");
+        return Directory.Exists(directory)
+            ? Directory.GetFiles(directory).Select(it => Path.GetFileName(it)).Order(StringComparer.Ordinal).ToArray()
+            : [];
+    }
+
     private static AnimeTheme Theme(int number)
     {
         var audio = new Audio("Show-OP" + number, $"https://a.animethemes.moe/Show-OP{number}.ogg");
@@ -276,6 +362,20 @@ public sealed class DownloadAndRemovalTests : IDisposable
 
         protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
             => targetMethod?.Name == "get_EncoderPath" ? Executable : throw new NotSupportedException(targetMethod?.Name);
+    }
+
+    // A library that holds one theme song for any item, and nothing else.
+    public class OwnThemeSong : Quiet
+    {
+        protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+            => targetMethod!.Name switch
+            {
+                nameof(ILibraryManager.GetItemList) => new List<BaseItem> { new MediaBrowser.Controller.Entities.Audio.Audio { Id = Guid.NewGuid(), ExtraType = MediaBrowser.Model.Entities.ExtraType.ThemeSong, Path = "theme.mp3" } },
+
+                // GetThemeSongs sorts what it reads.
+                nameof(ILibraryManager.Sort) => args![0],
+                _ => base.Invoke(targetMethod, args),
+            };
     }
 
     // A service of Jellyfin that has nothing: empty lists, finished tasks.
