@@ -124,6 +124,7 @@ The scheduled task **Search for anime themes** runs every 12 hours.
 | [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | A streaming-inspired theme for PC, phone and TV (Jellyfin 12) |
 | [**NotifySync**](https://github.com/ElieMFR/NotifySync) | A notification bell with the latest movies, series and music added |
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Ranked rows on the home page, such as a Top 10 of what your users watch |
+| [**Méduse TV**](https://github.com/ElieMFR/MeduseTV) | Your Jellyfin on Android TV, with your theme and plugins, driven with the remote |
 
 ## 👥 Authors and Credits
 
@@ -235,6 +236,7 @@ La tâche planifiée **Rechercher les thèmes d'anime** tourne toutes les 12 heu
 | [**ElegantFin Cinema Edition**](https://github.com/ElieMFR/ElegantFin) | Un thème inspiré du streaming, sur PC, téléphone et TV (Jellyfin 12) |
 | [**NotifySync**](https://github.com/ElieMFR/NotifySync) | Une cloche de notifications avec les derniers films, séries et musiques ajoutés |
 | [**Media Carousel**](https://github.com/peterdu1109/MediaCarousel) | Des rangées classées sur l'accueil, comme un Top 10 de ce que regardent vos utilisateurs |
+| [**Méduse TV**](https://github.com/ElieMFR/MeduseTV) | Votre Jellyfin sur Android TV, avec votre thème et vos plugins, à la télécommande |
 
 ## 👥 Auteurs et crédits
 
