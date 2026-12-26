@@ -13,14 +13,14 @@ body:
     attributes:
       label: "Plugin version / Version du plugin"
       description: "Dashboard → Plugins / Tableau de bord → Extensions"
-      placeholder: "1.5.0.0"
+      placeholder: "1.6.2.0"
     validations:
       required: true
   - type: input
     id: jellyfin_version
     attributes:
       label: "Jellyfin server version / Version du serveur Jellyfin"
-      placeholder: "12.2.0"
+      placeholder: "12.4.0"
     validations:
       required: true
   - type: textarea
@@ -39,6 +39,7 @@ body:
         - "Phone or tablet browser / Navigateur sur téléphone ou tablette"
         - "Android app / Appli Android"
         - "Android TV or Google TV / Android TV ou Google TV"
+        - "Méduse TV"
         - "Samsung (Tizen)"
         - "LG (webOS)"
         - "iOS"

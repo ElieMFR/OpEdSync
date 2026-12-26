@@ -22,11 +22,13 @@ body:
         - "Desktop browser / Navigateur sur ordinateur"
         - "Phone or tablet browser / Navigateur sur téléphone ou tablette"
         - "Android app / Appli Android"
+        - "iOS"
         - "TV (Android TV, Samsung, LG)"
+        - "Méduse TV"
         - "Server only / Serveur seulement"
         - "Any / Peu importe"
   - type: input
     id: jellyfin_version
     attributes:
       label: "Jellyfin version / Version de Jellyfin"
-      placeholder: "12.2.0"
+      placeholder: "12.4.0"
