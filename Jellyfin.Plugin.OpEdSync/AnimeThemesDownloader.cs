@@ -411,6 +411,13 @@ public class AnimeThemesDownloader
             return DownloadResult.Failed;
         }
 
+        // Renamed or removed since the library was read: creating the theme folder would bring the old one back.
+        if (!Directory.Exists(item.ContainingFolderPath))
+        {
+            _logger.LogWarning("[{Id}] Folder not found, theme not downloaded: {Path}", item.Id, item.ContainingFolderPath);
+            return DownloadResult.Failed;
+        }
+
         var tempFile = Path.GetTempFileName();
 
         // ffmpeg writes to a temporary name first, so an interrupted run never leaves a truncated theme behind

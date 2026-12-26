@@ -85,6 +85,20 @@ public sealed class DownloadAndRemovalTests : IDisposable
         Assert.Empty(Music());
     }
 
+    // The folder was renamed since the library was read: writing there would bring the old one back.
+    [Fact]
+    public async Task AFolderThatIsGone_IsNotRecreated()
+    {
+        var folder = Path.Combine(_root, "Renamed");
+        var item = new Movie { Id = Guid.NewGuid(), Name = "Show", Path = Path.Combine(folder, "Show.mkv") };
+
+        var result = await Downloader(Ffmpeg()).Download(MediaType.Audio, Link, item, Path.Combine("theme-music", "Show-OP1__50.mp3"), 0.5);
+
+        Assert.Equal(DownloadResult.Failed, result);
+        Assert.False(Directory.Exists(folder));
+        Assert.Equal(0, _requests);
+    }
+
     [Fact]
     public async Task ACancelledRun_IsNotReportedAsAFailure()
     {
