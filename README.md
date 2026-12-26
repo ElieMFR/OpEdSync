@@ -252,4 +252,4 @@ Rapports de bugs et demandes de fonctionnalités sont les bienvenus sur [GitHub]
 
 Publié sous [licence GPL-3.0](./LICENSE).
 
-<!-- jf:texte version=1.6.3.0 cible=12 -->
+<!-- jf:texte version=1.6.4.0 cible=12 -->
