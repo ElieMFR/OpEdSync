@@ -82,7 +82,5 @@ body:
     attributes:
       label: "Before sending / Avant d'envoyer"
       options:
-        - label: "I searched the existing issues, closed ones included. / J'ai cherché dans les issues existantes, y compris fermées."
-          required: true
         - label: "I removed my keys, tokens and passwords from what I paste here. / J'ai retiré mes clés, jetons et mots de passe de ce que je colle ici."
           required: true
